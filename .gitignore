@@ -1,0 +1,32 @@
+# LaTeX: arquivos gerados na compilação
+*.aux
+*.log
+*.out
+*.bbl
+*.blg
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+
+# Word: arquivos de bloqueio temporários
+~$*
+
+# Sistema
+*:Zone.Identifier
+.DS_Store
+Thumbs.db
+
+# Python
+__pycache__/
+.venv/
+
+referencias/*.pdf
+
+# Capturas do navegador automatizado
+.playwright-mcp/
+
+referencias/origem/*
+!referencias/origem/LEIAME.md
