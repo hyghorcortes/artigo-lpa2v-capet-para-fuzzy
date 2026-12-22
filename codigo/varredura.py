@@ -122,23 +122,46 @@ def p4(m):
             "concordam_extremos": ok_ext / len(ext) if ext else None, "mais_de_um_dominante": multi / len(pts)}
 
 
-def sem_regra_original(m, passo=0.01):
-    """Fração da área do losango em que nenhuma regra dispara se o pé interno de Q ficar em V/2 (desenho
-    original) e com o pé na origem (adotado); malha fina, pontos fora dos eixos."""
-    vc, vct = m, 1.0 - m
-    original = PF.funcoes
+ALFAS = (0.0, 0.25, 0.5)
 
-    def funcoes_v2(v):
-        h = v / 2.0
-        return ((-1.0, -1.0, -v), (-1.0, -v, -h), (-v, -h, h), (-h, h, v), (h, v, 1.0), (v, 1.0, 1.0))
+
+def sem_regra(m, passo=0.01):
+    """Lema de cobertura: fração da área do losango sem regra para o pé interno de Q em alfa*V, medida na malha
+    fina (pontos fora dos eixos) e prevista pela fórmula 2 alfa^2 V_c V_ct (área do retângulo sem regra sobre a
+    área 2 do losango); e efeito de alfa sobre Z fora do retângulo, em relação a alfa = 0."""
+    vc, vct = m, 1.0 - m
     xs = [round(-1 + passo / 2 + k * passo, 6) for k in range(int(round(2 / passo)))]
     pts = [(a, b) for a in xs for b in xs if abs(a) + abs(b) <= 1.0]
+    z0 = {q: para_fuzzy(q[0], q[1], vc, vct)["z"] for q in pts}
     out = {}
-    for nome, fn in (("pe_em_V/2", funcoes_v2), ("pe_na_origem", original)):
-        PF.funcoes = fn
-        out[nome] = sum(1 for a, b in pts if not para_fuzzy(a, b, vc, vct)["ativacoes"]) / len(pts)
-    PF.funcoes = original
+    for alfa in ALFAS:
+        pf = {q: para_fuzzy(q[0], q[1], vc, vct, alfa=alfa) for q in pts}
+        fora = [q for q in pts if not (abs(q[0]) < alfa * vc and abs(q[1]) < alfa * vct)]
+        dif = [abs(pf[q]["z"] - z0[q]) for q in fora]
+        out[str(alfa)] = {"medida": sum(1 for q in pts if not pf[q]["ativacoes"]) / len(pts),
+                          "formula": 2.0 * alfa ** 2 * vc * vct,
+                          "dif_z_fora_media": sum(dif) / len(dif), "dif_z_fora_max": max(dif)}
     return out
+
+
+def sensibilidade_z(m, passo=0.01):
+    """Maior |dZ|/|d(D_c, D_ct)| entre pontos vizinhos da malha fina fora da abstenção e longe da origem
+    (|D_c| + |D_ct| > 0,1): constante de Lipschitz numérica de Z, e onde ocorre."""
+    vc, vct = m, 1.0 - m
+    xs = [round(-1 + passo / 2 + k * passo, 6) for k in range(int(round(2 / passo)))]
+    z = {}
+    for a in xs:
+        for b in xs:
+            if abs(a) + abs(b) <= 1.0 and abs(b) < vct - 1e-9 and abs(a) + abs(b) > 0.1:
+                z[(a, b)] = para_fuzzy(a, b, vc, vct)["z"]
+    pior, onde = 0.0, None
+    for (a, b), v in z.items():
+        for viz in ((round(a + passo, 6), b), (a, round(b + passo, 6))):
+            if viz in z:
+                g = abs(z[viz] - v) / passo
+                if g > pior:
+                    pior, onde = g, (a, b)
+    return {"lipschitz": pior, "em": onde}
 
 
 def cog_vs_singleton(m):
@@ -158,7 +181,8 @@ def adaptativo_vs_fixo(m):
 
 def main():
     res = {"alturas": list(ALTURAS), "passo": PASSO,
-           "sem_regra": {str(m): sem_regra_original(m) for m in ALTURAS},
+           "sem_regra": {str(m): sem_regra(m) for m in ALTURAS},
+           "lipschitz": {str(m): sensibilidade_z(m) for m in ALTURAS},
            "cog_vs_singleton": {str(m): cog_vs_singleton(m) for m in ALTURAS},
            "adaptativo_vs_fixo": {str(m): adaptativo_vs_fixo(m) for m in ALTURAS},
            "malha": {str(m): malha(m) for m in ALTURAS},

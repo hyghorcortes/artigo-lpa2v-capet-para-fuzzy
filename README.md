@@ -52,8 +52,12 @@ pymupdf, e a Figura 1, em TikZ, precisa do xelatex; o PDF sai do Word no Windows
 
 ```
 python3 codigo/varredura.py                      # resultados/varredura.json (Tabela 2, propriedades)
-python3 codigo/estudo_caso.py                    # resultados/estudo_caso.json e serie.json (Tabelas 3 e 4, Figuras 4 e 5; ~1 min)
-uv run --no-project --with numpy --with matplotlib --with pymupdf python codigo/figuras.py   # [1 2 3 4 5]
+python3 codigo/estudo_caso.py                    # resultados/estudo_caso.json e serie.json (Tabelas 2 e 3, Figuras 3 e 4; Monte Carlo
+                                                 #   de 500 execuções + sensibilidade em paralelo, ~15 s em 16 núcleos; `rapido` para testar)
+python3 codigo/dados_intel.py                    # baixa o Intel Lab (34 MB, dados/brutos/, fora do git) e grava dados/intel_motes.csv
+python3 codigo/caso_real.py                      # resultados/caso_real.json e serie_real.json (Tabela 4, Figura 5)
+uv run --no-project --with numpy --with matplotlib --with pymupdf python codigo/figuras.py   # [1 2 3 4 5 6]; a fig2 (pertinências)
+                                                 #   é gerada mas não entra mais no artigo; no texto, fig3→Figura 2, fig4→3, fig5→4, fig6→5
 python3 codigo/gera_artigo.py                    # manuscrito/CAPet_ParaFuzzy_Unisanta.docx
 python3 codigo/word_pdf.py manuscrito/CAPet_ParaFuzzy_Unisanta.docx
 python3 codigo/gera_modelo.py                    # manuscrito/modelo/Modelo_Unisanta_SAT.docx
@@ -65,6 +69,9 @@ Todo número do texto vem de `resultados/*.json`. Se o .docx for editado à mão
 O logotipo da revista no cabeçalho só entra na cópia local (`referencias/origem/unisanta/`, fora do git).
 
 ## Estrutura
+
+- `dados/intel_motes.csv`: medianas de 5 min dos motes 21–23 do Intel Lab (gerado por `codigo/dados_intel.py`; o
+  bruto de 34 MB fica em `dados/brutos/`, fora do git).
 
 ```
 codigo/        cpaet.py (CAPet, sem alteração), para_fuzzy.py (bloco Para-Fuzzy com V_c e V_ct ajustáveis),
@@ -102,3 +109,15 @@ resultados/    varredura.json, estudo_caso.json, serie.json
   k = 3, 2 amostras depois, e em nenhuma com k = 5); (3) Tabela 3 em Monte Carlo de 100 execuções da série
   (média ± dp); (4) Propriedades 2 e 3 com demonstração curta (a 3 agora exclui a origem, onde só RC × RC está
   ativo); (5) seção "Disponibilidade de código". `estudo_caso.py` leva ~1 min por causa do Monte Carlo.
+- 22/12/2026: fases 1–3 do plano Q1 (versão de 12 páginas, 22 referências, 5 figuras, 4 tabelas; repositório privado
+  github.com/hyghorcortes/artigo-lpa2v-capet-para-fuzzy). Teoria: lema de cobertura (pé dos Q em αV deixa sem regra a
+  fração 2α²V_cV_ct do losango; só α = 0 a anula; medido × fórmula na malha) e constante de Lipschitz numérica de Z
+  (5,0/7,7/12,5 para m = 0,5/0,7/0,9, junto ao centro). Experimentos: Monte Carlo de 500 execuções (multiprocessing),
+  EWMA de D_cr como quarta linha de base, Tabela 3 de sensibilidade a n_a, s, ruído, α e T_alta (um por vez, 100
+  execuções; s = 0,2 quase anula a adaptação; n_a = 5 torna o transitório invisível à histerese). Dados reais: motes
+  21 e 22 do Intel Lab (18–25/03/2004, medianas de 5 min): operação normal sobre o limite F/QF (35 trocas em 2,3 dias),
+  deriva real do mote 21 até a abstenção em 4 h (PA salta Q⊤→F→⊤, Z desliza −0,21→−0,12), saturação em 122 °C e falha
+  dupla com falso acordo (caso para rede de nós). Para caber: Tabela 2 (pontos notáveis) e Figura 2 (pertinências)
+  saíram; Resumo/Abstract encurtados; parágrafo redundante da Discussão removido. Os insumos dos equipamentos da
+  cápsula Code Ocean do ESWA são sintéticos em espaço de grau; o único dado real ali é o log de ping do enlace satelital
+  (16 h, 56 mil amostras), ainda não usado.

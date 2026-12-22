@@ -43,6 +43,7 @@ T_DEGRAU = 96.0
 DESVIO_CAL, RUIDO, DERIVA, DESVIO_SUBITO = 0.5, 0.3, 0.25, 6.0
 N_A, S = 10, 0.1
 HISTERESES = (3, 5)          # k do para-analisador com histerese
+EWMA = 0.2                   # fator da média móvel exponencial sobre D_cr (linha de base com filtro)
 LIMIAR = 1.0 / 12.0          # meio passo da escala de Z: variação que conta como "resposta" de Z e de D_cr
 TRECHOS = (("normal", 0, 100), ("subida", 100, 160), ("patamar", 160, 260), ("degrau", 260, 320),
            ("subito", 320, 360), ("deriva", 360, 420), ("morto", 420, 450))
@@ -62,9 +63,9 @@ def processo(t, t_alta=T_ALTA):
     return T_DEGRAU
 
 
-def leituras(rnd, t, tp, cal):
-    a = tp + cal[0] + rnd.gauss(0.0, RUIDO)
-    b = tp + cal[1] + rnd.gauss(0.0, RUIDO)
+def leituras(rnd, t, tp, cal, ruido=RUIDO):
+    a = tp + cal[0] + rnd.gauss(0.0, ruido)
+    b = tp + cal[1] + rnd.gauss(0.0, ruido)
     if 320 <= t < 360:
         b -= DESVIO_SUBITO
     elif 360 <= t < 420:
@@ -74,23 +75,25 @@ def leituras(rnd, t, tp, cal):
     return a, b
 
 
-def execucao(semente, t_alta=T_ALTA, n=450):
-    rnd = random.Random(semente)
-    cal = [rnd.gauss(0.0, DESVIO_CAL) for _ in range(2)]
-    no = NoCPAetPF(N_A, S)
+def processa(pares, n_a=N_A, s_=S, alfa=0.0, extras=None):
+    """Passa uma sequência de anotações (mu, mu2) pelo nó CAPet-PF (que também devolve as saídas do CAPet) e
+    pelas linhas de base: Para-Fuzzy fixo (Z_0), D_cr = 2 mu_ER − 1, EWMA de D_cr e para-analisador com
+    histerese. `extras`: lista de dicionários, um por amostra, copiados na saída (leituras, tempo etc.)."""
+    no = NoCPAetPF(n_a, s_, alfa=alfa)
     hist = {k: {"estado": None, "cand": None, "conta": 0} for k in HISTERESES}
-    out = []
-    for t in range(n):
-        tp = processo(t, t_alta)
-        ta, tb = leituras(rnd, t, tp, cal)
-        mu, mu2 = grau(ta), grau(tb)          # o nó complementa a segunda entrada: lambda = 1 - mu2
+    out, ew = [], None
+    for t, (mu, mu2) in enumerate(pares):
         s = no.avalia(mu, mu2)
-        pf0 = para_fuzzy(s.dc, s.dct)         # linha de base: Para-Fuzzy com V_c = V_ct = 0,5
-        linha = {"t": t, "tp": tp, "ta": ta, "tb": tb, "mu": mu, "lam": 1.0 - mu2, "dc": s.dc, "dct": s.dct,
-                 "e": s.e, "m_aj": s.m_aj, "abst": s.abstencao, "mu_er": s.mu_er, "dcr": 2.0 * s.mu_er - 1.0,
+        pf0 = para_fuzzy(s.dc, s.dct, alfa=alfa)   # linha de base: Para-Fuzzy com V_c = V_ct = 0,5
+        dcr = 2.0 * s.mu_er - 1.0
+        ew = dcr if ew is None else ew + EWMA * (dcr - ew)
+        linha = {"t": t, "mu": mu, "lam": 1.0 - mu2, "dc": s.dc, "dct": s.dct,
+                 "e": s.e, "m_aj": s.m_aj, "abst": s.abstencao, "mu_er": s.mu_er, "dcr": dcr, "dcr_ewma": ew,
                  "estado": s.estado, "z_pa": s.z_pa, "z": s.z, "dominantes": s.dominantes,
                  "z0": pf0["z"], "dominantes0": pf0["dominantes"],
                  "ativacoes": {k: round(v, 4) for k, v in s.ativacoes.items()}}
+        if extras:
+            linha.update(extras[t])
         for k, h in hist.items():             # para-analisador com histerese: troca após k amostras no novo estado
             if h["estado"] is None:
                 h["estado"] = s.estado
@@ -108,6 +111,19 @@ def execucao(semente, t_alta=T_ALTA, n=450):
     return out
 
 
+def execucao(semente, t_alta=T_ALTA, n=450, n_a=N_A, s_=S, ruido=RUIDO, alfa=0.0):
+    """Uma execução da série sintética; os parâmetros nomeados servem à análise de sensibilidade."""
+    rnd = random.Random(semente)
+    cal = [rnd.gauss(0.0, DESVIO_CAL) for _ in range(2)]
+    pares, extras = [], []
+    for t in range(n):
+        tp = processo(t, t_alta)
+        ta, tb = leituras(rnd, t, tp, cal, ruido)
+        pares.append((grau(ta), grau(tb)))    # o nó complementa a segunda entrada: lambda = 1 - mu2
+        extras.append({"tp": tp, "ta": ta, "tb": tb})
+    return processa(pares, n_a, s_, alfa, extras)
+
+
 def metricas(linhas):
     est = [x["estado"] for x in linhas]
     dom = [tuple(x["dominantes"]) for x in linhas]
@@ -115,6 +131,7 @@ def metricas(linhas):
     dz0 = [abs(b["z0"] - a["z0"]) for a, b in zip(linhas, linhas[1:])]
     dzpa = [abs(b["z_pa"] - a["z_pa"]) for a, b in zip(linhas, linhas[1:])]
     ddcr = [abs(b["dcr"] - a["dcr"]) for a, b in zip(linhas, linhas[1:])]
+    dew = [abs(b["dcr_ewma"] - a["dcr_ewma"]) for a, b in zip(linhas, linhas[1:])]
     hist = {}
     for k in HISTERESES:
         eh = [x[f"estado_h{k}"] for x in linhas]
@@ -129,6 +146,7 @@ def metricas(linhas):
             "trocas_dominante": sum(1 for a, b in zip(dom, dom[1:]) if a != b),
             "passo_medio_z": sum(dz) / len(dz), "passo_medio_z0": sum(dz0) / len(dz0),
             "passo_medio_z_pa": sum(dzpa) / len(dzpa), "passo_medio_dcr": sum(ddcr) / len(ddcr),
+            "passo_medio_dcr_ewma": sum(dew) / len(dew), "salto_max_dcr_ewma": max(dew),
             "salto_max_z": max(dz), "salto_max_z0": max(dz0), "salto_max_z_pa": max(dzpa), "salto_max_dcr": max(ddcr),
             **hist,
             "abstencoes": sum(1 for x in linhas if x["abst"]),
@@ -151,7 +169,8 @@ def subito(serie, i=320, f=360):
     antes = serie[i - 1]
     atrasos = {"pa": next((x["t"] - i for x in tr if x["estado"] != antes["estado"]), None),
                "z": next((x["t"] - i for x in tr if abs(x["z"] - antes["z"]) > LIMIAR), None),
-               "dcr": next((x["t"] - i for x in tr if abs(x["dcr"] - antes["dcr"]) > LIMIAR), None)}
+               "dcr": next((x["t"] - i for x in tr if abs(x["dcr"] - antes["dcr"]) > LIMIAR), None),
+               "dcr_ewma": next((x["t"] - i for x in tr if abs(x["dcr_ewma"] - antes["dcr_ewma"]) > LIMIAR), None)}
     for kh in HISTERESES:
         atrasos[f"pa_h{kh}"] = next((x["t"] - i for x in tr if x[f"estado_h{kh}"] != antes[f"estado_h{kh}"]), None)
     return {"inicio": i, "fim": f, "estados_pa": list(dict.fromkeys(est)), "t_troca_pa": t_troca,
@@ -173,11 +192,15 @@ def custo(n=20000):
     rnd = random.Random(1)
     pares = [(rnd.random(), rnd.random()) for _ in range(n)]
     out = {}
-    for nome, no in (("capet", NoCPAet(N_A, S)), ("capet_pf", NoCPAetPF(N_A, S))):
-        t0 = time.perf_counter()
-        for mu, mu2 in pares:
-            no.avalia(mu, mu2)
-        out[nome] = (time.perf_counter() - t0) / n * 1e6
+    for nome, classe in (("capet", NoCPAet), ("capet_pf", NoCPAetPF)):
+        tempos = []
+        for _ in range(3):                      # o menor de três, para descontar interferência do sistema
+            no = classe(N_A, S)
+            t0 = time.perf_counter()
+            for mu, mu2 in pares:
+                no.avalia(mu, mu2)
+            tempos.append((time.perf_counter() - t0) / n * 1e6)
+        out[nome] = min(tempos)
     return out
 
 
@@ -195,7 +218,7 @@ def sensibilidade(execucoes=100):
 
 
 CHAVES_MC = ("trocas_pa", "trocas_pa_h3", "trocas_pa_h5", "trocas_dominante", "passo_medio_z_pa", "passo_medio_z",
-             "passo_medio_z0", "passo_medio_dcr", "dif_z_z0_media", "abstencoes")
+             "passo_medio_z0", "passo_medio_dcr", "passo_medio_dcr_ewma", "dif_z_z0_media", "abstencoes")
 
 
 def _media_dp(valores):
@@ -204,19 +227,32 @@ def _media_dp(valores):
     return {"media": m, "dp": (sum((v - m) ** 2 for v in valores) / (n - 1)) ** 0.5 if n > 1 else 0.0}
 
 
-def monte_carlo(execucoes=100):
-    """A série inteira repetida com outros desvios e ruídos: média e desvio-padrão por trecho e atrasos no súbito."""
+def _mc_uma(args):
+    """Uma execução do Monte Carlo (função de módulo para o multiprocessing): métricas por trecho e atrasos."""
+    sem, kw = args
+    serie = execucao(1000 + sem, **kw)
+    por_trecho = {}
+    for nome, i, f in TRECHOS:
+        m = metricas(serie[i:f])
+        por_trecho[nome] = {k: m[k] for k in CHAVES_MC}
+    return por_trecho, subito(serie)["atrasos"]
+
+
+def monte_carlo(execucoes=500, **kw):
+    """A série inteira repetida com outros desvios e ruídos (sementes 1000 a 1000 + execuções − 1): média e
+    desvio-padrão por trecho e atrasos de detecção no desvio súbito. kw: parâmetros de `execucao`."""
+    from multiprocessing import Pool
     por_trecho = {nome: {k: [] for k in CHAVES_MC} for nome, _, _ in TRECHOS}
     atrasos = {}
-    for sem in range(execucoes):
-        serie = execucao(1000 + sem)
-        for nome, i, f in TRECHOS:
-            m = metricas(serie[i:f])
+    with Pool() as pool:
+        resultados = pool.map(_mc_uma, [(sem, kw) for sem in range(execucoes)], chunksize=8)
+    for pt, at in resultados:
+        for nome in pt:
             for k in CHAVES_MC:
-                por_trecho[nome][k].append(m[k])
-        for k, v in subito(serie)["atrasos"].items():
+                por_trecho[nome][k].append(pt[nome][k])
+        for k, v in at.items():
             atrasos.setdefault(k, []).append(v)
-    out = {"execucoes": execucoes,
+    out = {"execucoes": execucoes, "parametros": kw,
            "trechos": {nome: {k: _media_dp(v) for k, v in d.items()} for nome, d in por_trecho.items()},
            "atrasos_subito": {k: {"fracao_com_resposta": sum(1 for x in v if x is not None) / len(v),
                                   "atraso_medio": (sum(x for x in v if x is not None) / max(1, sum(1 for x in v if x is not None))),
@@ -225,7 +261,32 @@ def monte_carlo(execucoes=100):
     return out
 
 
+VARIACOES = (("n_a", 5), ("n_a", 20), ("s_", 0.05), ("s_", 0.2), ("ruido", 0.15), ("ruido", 0.6),
+             ("alfa", 0.25), ("alfa", 0.5), ("t_alta", 93.0), ("t_alta", 96.0))
+
+
+def sensibilidade_parametros(execucoes=100):
+    """Um parâmetro de cada vez, a partir do caso base (n_a = 10, s = 0,1, ruído 0,3 °C, alfa = 0, T_alta = 90 °C):
+    o que muda nos resultados principais, em `execucoes` execuções da série inteira."""
+    out = []
+    for par, val in (("base", None),) + VARIACOES:
+        kw = {} if par == "base" else {par: val}
+        mc = monte_carlo(execucoes, **kw)
+        t = mc["trechos"]
+        out.append({"parametro": par, "valor": val,
+                    "patamar_trocas_pa": t["patamar"]["trocas_pa"], "patamar_trocas_pa_h3": t["patamar"]["trocas_pa_h3"],
+                    "patamar_passo_z": t["patamar"]["passo_medio_z"], "patamar_passo_z_pa": t["patamar"]["passo_medio_z_pa"],
+                    "subito_dif_z_z0": t["subito"]["dif_z_z0_media"], "subito_trocas_pa": t["subito"]["trocas_pa"],
+                    "deriva_trocas_pa": t["deriva"]["trocas_pa"], "deriva_passo_z": t["deriva"]["passo_medio_z"],
+                    "deriva_abstencoes": t["deriva"]["abstencoes"],
+                    "atraso_pa_h3_fracao": mc["atrasos_subito"]["pa_h3"]["fracao_com_resposta"],
+                    "atraso_z_fracao": mc["atrasos_subito"]["z"]["fracao_com_resposta"]})
+    return out
+
+
 def main():
+    import sys
+    rapido = "rapido" in sys.argv[1:]
     serie = execucao(7)
     res = {"parametros": {"t_min": T_MIN, "t_max": T_MAX, "t_normal": T_NORMAL, "t_alta": T_ALTA, "t_degrau": T_DEGRAU, "desvio_subito": DESVIO_SUBITO,
                           "desvio_cal": DESVIO_CAL, "ruido": RUIDO, "deriva": DERIVA, "n_a": N_A, "s": S,
@@ -234,7 +295,8 @@ def main():
            "total": metricas(serie),
            "sensibilidade": sensibilidade()}
     res["subito"] = subito(serie)
-    res["monte_carlo"] = monte_carlo()
+    res["monte_carlo"] = monte_carlo(50 if rapido else 500)
+    res["sensibilidade_parametros"] = sensibilidade_parametros(20 if rapido else 100)
     res["custo_us"] = custo()
     (RAIZ / "resultados").mkdir(exist_ok=True)
     (RAIZ / "resultados" / "estudo_caso.json").write_text(json.dumps(res, indent=1, ensure_ascii=False),
@@ -244,6 +306,9 @@ def main():
     print("atrasos no súbito (Monte Carlo)", res["monte_carlo"]["atrasos_subito"])
     for nome, d in res["monte_carlo"]["trechos"].items():
         print(f"MC {nome:8s}", {k: f"{v['media']:.3f}±{v['dp']:.3f}" for k, v in d.items()})
+    for q in res["sensibilidade_parametros"]:
+        print(f"sens {q['parametro']:6s} {str(q['valor']):5s}", {k: (f"{v['media']:.3f}±{v['dp']:.3f}" if isinstance(v, dict) else round(v, 3))
+                                                              for k, v in q.items() if k not in ("parametro", "valor")})
     print("custo (us/anotação)", res["custo_us"])
     for nome, m in res["trechos"].items():
         print(f"{nome:8s} PA trocas {m['trocas_pa']:3d} dom {m['trocas_dominante']:3d} | passo Z {m['passo_medio_z']:.3f} "

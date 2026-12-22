@@ -290,8 +290,81 @@ def fig5():
     salva(fig, "fig5_subito")
 
 
+def fig6():
+    """Caso real (Intel Lab, motes 21 e 22): leituras, Z e linhas de base, m_e_adj e abstenções."""
+    s = json.loads((RAIZ / "resultados" / "serie_real.json").read_text(encoding="utf-8"))
+    r = json.loads((RAIZ / "resultados" / "caso_real.json").read_text(encoding="utf-8"))
+    tr, ev = r["trechos"], r["eventos"]
+    dias = np.array([x["bin"] for x in s]) / 288.0          # dias desde 18/03/2004 00:00
+    def d(i):
+        return s[min(i, len(s) - 1)]["bin"] / 288.0
+    fig, axs = plt.subplots(3, 1, figsize=(17.0 * CM, 9.6 * CM), sharex=True,
+                            gridspec_kw={"height_ratios": [0.85, 1.5, 0.7], "hspace": 0.12})
+    fases = [("normal", d(0), d(tr["normal"]["fim"]), "normal"), ("aq", d(tr["aquecimento"]["inicio"]), d(tr["retorno"]["fim"]), "aquecimento\nda sala"),
+             ("da", d(ev["deriva_a"]), d(ev["saturacao_a"]), "A com deriva"), ("sa", d(ev["saturacao_a"]), d(ev["deriva_b"]), "A saturado (122 °C)"),
+             ("db", d(ev["deriva_b"]), d(len(s)), "B com deriva")]
+    for ax in axs:
+        for k, i, f, nome in fases:
+            if k in ("da", "sa", "db"):
+                ax.axvspan(i, f, color="#f3f3f3" if k != "db" else "#e4e4e4", lw=0)
+        ax.set_xlim(0, 7)
+        ax.set_xticks(range(8))
+        ax.set_xticklabels([f"{18 + k}/03" for k in range(8)])
+        ax.tick_params(length=2.5, pad=2)
+    for k, i, f, nome in fases:
+        axs[0].text((i + f) / 2, 1.04, nome, ha="center", va="bottom", fontsize=6.8, color=TEXTO,
+                    transform=axs[0].get_xaxis_transform(), linespacing=1.0)
+    ax = axs[0]
+    ta = np.array([x["ta"] for x in s]); tb = np.array([x["tb"] for x in s])
+    ax.plot(dias, np.minimum(ta, 36.5), color=AZUL, lw=0.8, label="mote 21, sensor A (μ)")
+    ax.plot(dias, np.minimum(tb, 36.5), color=LARANJA, lw=0.8, label="mote 22, sensor B (λ = 1 − grau)")
+    ax.axhline(30, color="#cccccc", lw=0.5); ax.axhline(18, color="#cccccc", lw=0.5)
+    ax.set_ylim(14, 38)
+    ax.set_yticks([18, 24, 30, 36])
+    ax.set_ylabel("temperatura (°C)")
+    ax.text(0.02, 0.93, "rampa do grau: 18 °C (0) a 30 °C (1); leituras acima de 36 °C cortadas", transform=ax.transAxes,
+            fontsize=6.3, color=TEXTO, va="top")
+    ax.legend(loc="lower right", bbox_to_anchor=(1.0, 0.02), ncol=1, frameon=False, handlelength=2.2, columnspacing=1.2)
+    ax.text(-0.09, 1.0, "(a)", transform=ax.transAxes, fontsize=8, weight="bold")
+    ax = axs[1]
+    for y in (-0.5, 0, 0.5):
+        ax.axhline(y, color="#cccccc", lw=0.5)
+    ax.step(dias, [x["z_pa"] for x in s], where="post", color=LARANJA, lw=0.8, label="para-analisador (CAPet), $Z_{PA}$")
+    ax.plot(dias, [x["dcr"] for x in s], color=CINZA, lw=0.8, ls=(0, (4, 1.5, 1, 1.5)), label="$D_{cr} = 2\\mu_{ER} - 1$ (CAPet)")
+    ax.plot(dias, [x["z0"] for x in s], color=AQUA, lw=0.9, ls=(0, (1, 1.2)), label="$Z_0$ (Para-Fuzzy fixo)")
+    ax.plot(dias, [x["z"] for x in s], color=AZUL, lw=1.0, label="$Z$ (CAPet-PF)")
+    ax.set_ylim(-1.05, 1.05)
+    ax.set_yticks([-1, -0.5, 0, 0.5, 1])
+    ax.yaxis.set_major_formatter(VIRG)
+    ax.set_ylabel("$Z$")
+    ax2 = ax.twinx()
+    ax2.set_ylim(-1.05, 1.05)
+    ax2.set_yticks([-1 + k / 6 for k in range(13)])
+    ax2.set_yticklabels(CICLO, fontsize=6.5)
+    ax2.tick_params(length=2, pad=1.5)
+    ax2.spines["top"].set_visible(False)
+    ax2.spines["right"].set_visible(True)
+    ax2.spines["right"].set_linewidth(0.6)
+    ax2.spines["right"].set_color("#444444")
+    ax.legend(loc="lower right", bbox_to_anchor=(1.0, 0.0), ncol=2, frameon=False, handlelength=2.2, columnspacing=1.4,
+              borderaxespad=0.3)
+    ax.text(-0.09, 1.0, "(b)", transform=ax.transAxes, fontsize=8, weight="bold")
+    ax = axs[2]
+    ax.plot(dias, [x["m_aj"] for x in s], color=AZUL, lw=1.0)
+    ab = [x["bin"] / 288.0 for x in s if x["abst"]]
+    ax.plot(ab, [0.46] * len(ab), "|", color=TEXTO, ms=4, mew=0.5)
+    ax.text(4.0, 0.56, "amostras com abstenção", fontsize=6.5, va="bottom", ha="center", color=TEXTO)
+    ax.set_ylim(0.43, 0.95)
+    ax.set_yticks([0.5, 0.7, 0.9])
+    ax.yaxis.set_major_formatter(VIRG)
+    ax.set_ylabel("$m_{e\\_adj}$")
+    ax.set_xlabel("dia (março de 2004), medianas de 5 min")
+    ax.text(-0.09, 1.0, "(c)", transform=ax.transAxes, fontsize=8, weight="bold")
+    salva(fig, "fig6_real")
+
+
 if __name__ == "__main__":
-    quais = sys.argv[1:] or ["1", "2", "3", "4", "5"]
+    quais = sys.argv[1:] or ["1", "2", "3", "4", "5", "6"]
     for q in quais:
-        {"1": fig1, "2": fig2, "3": fig3, "4": fig4, "5": fig5}[q]()
+        {"1": fig1, "2": fig2, "3": fig3, "4": fig4, "5": fig5, "6": fig6}[q]()
     print("figuras gravadas em", FIG)

@@ -51,21 +51,24 @@ def tri(x, a, b, c):
     return 1.0 if b == c else (c - x) / (c - b)
 
 
-def funcoes(v):
-    """(pé, vértice, pé) dos seis triângulos de um eixo com valor de controle v, do negativo ao positivo."""
-    h = v / 2.0
-    return ((-1.0, -1.0, -v), (-1.0, -v, 0.0), (-v, -h, h), (-h, h, v), (0.0, v, 1.0), (v, 1.0, 1.0))
+def funcoes(v, alfa=0.0):
+    """(pé, vértice, pé) dos seis triângulos de um eixo com valor de controle v, do negativo ao positivo.
+
+    alfa: posição do pé interno dos termos Q, em fração de v (0: na origem, adotado; 0,5: no desenho original,
+    que deixa sem regra o retângulo |D_c| < alfa V_c, |D_ct| < alfa V_ct)."""
+    h, q = v / 2.0, alfa * v
+    return ((-1.0, -1.0, -v), (-1.0, -v, -q), (-v, -h, h), (-h, h, v), (q, v, 1.0), (v, 1.0, 1.0))
 
 
-def pertinencias(x, v, termos):
+def pertinencias(x, v, termos, alfa=0.0):
     """Pertinência de x em cada termo do eixo; `termos` na ordem do negativo ao positivo."""
-    return {t: tri(x, *f) for t, f in zip(termos, funcoes(v))}
+    return {t: tri(x, *f) for t, f in zip(termos, funcoes(v, alfa))}
 
 
-def ativacoes(dc, dct, vc=0.5, vct=0.5):
+def ativacoes(dc, dct, vc=0.5, vct=0.5, alfa=0.0):
     """Grau de ativação de cada estado (máximo das regras que concluem nele) e as regras disparadas."""
-    pc = pertinencias(dc, vc, tuple(reversed(TERMOS_C)))          # F ... t
-    pct = pertinencias(dct, vct, TERMOS_CT)
+    pc = pertinencias(dc, vc, tuple(reversed(TERMOS_C)), alfa)    # F ... t
+    pct = pertinencias(dct, vct, TERMOS_CT, alfa)
     ativ, regras = {}, []
     for lin in TERMOS_CT:
         for col, estado in zip(TERMOS_C, REGRAS[lin]):
@@ -103,9 +106,9 @@ def dominantes(ativ, tol=1e-9):
     return [e for e in ESTADOS if e in ativ and ativ[e] >= m - tol]
 
 
-def para_fuzzy(dc, dct, vc=0.5, vct=0.5, metodo="cog"):
+def para_fuzzy(dc, dct, vc=0.5, vct=0.5, metodo="cog", alfa=0.0):
     """Bloco completo: (D_c, D_ct) -> ativações, estados dominantes e valor único Z."""
-    ativ, regras, pc, pct = ativacoes(dc, dct, vc, vct)
+    ativ, regras, pc, pct = ativacoes(dc, dct, vc, vct, alfa)
     return {"z": defuzzifica(ativ, dc, metodo), "ativacoes": ativ, "dominantes": dominantes(ativ),
             "regras": regras, "pert_c": pc, "pert_ct": pct}
 

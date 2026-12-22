@@ -27,14 +27,15 @@ class SaidaPF(Saida):
 
 
 class NoCPAetPF(NoCPAet):
-    def __init__(self, n_a=10, s=0.1, metodo="cog"):
+    def __init__(self, n_a=10, s=0.1, metodo="cog", alfa=0.0):
         super().__init__(n_a, s)
         self.metodo = metodo
+        self.alfa = alfa                    # pé interno dos termos Q, em fração de V (0: origem)
 
     def avalia(self, mu, mu2):
         s = super().avalia(mu, mu2)
         vc, vct = s.m_aj, 1.0 - s.m_aj
-        pf = para_fuzzy(s.dc, s.dct, vc, vct, self.metodo)
+        pf = para_fuzzy(s.dc, s.dct, vc, vct, self.metodo, self.alfa)
         return SaidaPF(s.mu_er, s.estado, s.abstencao, s.e, s.m_e, s.m_aj, s.dc, s.dct,
                        z=pf["z"], ativacoes=pf["ativacoes"], dominantes=pf["dominantes"],
                        z_pa=centro_discreto(s.estado, s.dc), vc=vc, vct=vct)

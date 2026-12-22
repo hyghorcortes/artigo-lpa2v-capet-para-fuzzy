@@ -30,3 +30,6 @@ referencias/*.pdf
 
 referencias/origem/*
 !referencias/origem/LEIAME.md
+
+# dados brutos baixados (Intel Lab, 34 MB): dados_intel.py baixa de novo
+dados/brutos/

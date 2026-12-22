@@ -86,15 +86,24 @@ Total: 4 a 6 semanas de trabalho efetivo.
 4. Prova curta das Propriedades 2 e 3 em texto (três frases cada), mantendo a conferência numérica.
 5. Declaração de disponibilidade de código (repositório GitHub público após o aceite).
 
-## 5. Critérios de pronto (checklist Q1)
+## 5. Critérios de pronto (checklist Q1) — estado em 22/12/2026 (noite)
 
-- [ ] Toda afirmação de propriedade tem prova ou é rotulada como empírica.
-- [ ] Toda tabela de resultados tem n de execuções e intervalo de confiança.
-- [ ] Pelo menos um conjunto de dados real com rótulos de falha.
-- [ ] Z comparado com μ_ER, PA com histerese, EWMA e Para-Fuzzy fixo nas mesmas métricas.
-- [ ] Métricas padronizadas (atraso, falsos alarmes, AUC), não só "trocas" e "passo".
-- [ ] Sensibilidade a n_a, s, ruído e geometria.
-- [ ] Trabalhos relacionados com tabela comparativa (IFS, neutrosófico, tipo-2, D–S, fusão de sensores).
-- [ ] Ambiguidade da escala cíclica resolvida ou medida.
-- [ ] Código e dados públicos com DOI; seeds e versões declaradas.
-- [ ] Limitações e ameaças à validade em seção própria.
+- [x] Toda afirmação de propriedade tem prova ou é rotulada como empírica (P1 por construção, P2 e P3 demonstradas,
+      P4 medida; lema de cobertura para α; Lipschitz numérico).
+- [x] Toda tabela de resultados tem n de execuções e desvio-padrão (Tabela 2: 500 execuções; Tabela 3: 100 por
+      configuração). IC 95 % ainda não impresso (dp está no JSON).
+- [x] Um conjunto de dados real (Intel Lab, motes 21/22): a falha é conhecida (bateria), mas o instante de início é
+      definido por regra (|ΔT| > 2 °C por 1 h), não por rótulo externo.
+- [x] Z comparado com μ_ER (D_cr), PA com histerese k = 3 e 5, EWMA(D_cr) e Para-Fuzzy fixo nas mesmas métricas.
+- [~] Métricas: atraso de detecção e fração de resposta no súbito, trocas como falsos alarmes; AUC não cabe porque Z
+      não é detector de falha (a abstenção é, e é comum aos dois nós) — justificado no texto, não medido.
+- [x] Sensibilidade a n_a, s, ruído, α e T_alta (Tabela 3) e à rampa do caso real.
+- [ ] Trabalhos relacionados com tabela comparativa (IFS, neutrosófico, tipo-2, D–S, fusão de sensores): não cabe nas
+      12 páginas da Unisanta; fica para a versão estendida.
+- [~] Ambiguidade da escala cíclica: reconhecida e contornada pelas ativações; saída 2D fica como trabalho futuro.
+- [~] Código público após o aceite (repositório privado já existe); seeds declaradas; DOI (Zenodo) pendente.
+- [~] Limitações no último parágrafo da Discussão; seção própria não cabe.
+
+Pendências de autor: coautores/afiliações, referência exata do Para-Fuzzy 2009, versão anônima. Próximas fases, se o
+artigo for para a versão estendida: rede de nós com os motes 21/22/23 (falha dupla), log de ping satelital como
+segundo caso real, trabalhos relacionados, inglês.
