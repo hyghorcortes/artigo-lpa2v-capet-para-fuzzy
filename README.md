@@ -52,7 +52,7 @@ pymupdf, e a Figura 1, em TikZ, precisa do xelatex; o PDF sai do Word no Windows
 
 ```
 python3 codigo/varredura.py                      # resultados/varredura.json (Tabela 2, propriedades)
-python3 codigo/estudo_caso.py                    # resultados/estudo_caso.json e serie.json (Tabelas 3 e 4, Figuras 4 e 5)
+python3 codigo/estudo_caso.py                    # resultados/estudo_caso.json e serie.json (Tabelas 3 e 4, Figuras 4 e 5; ~1 min)
 uv run --no-project --with numpy --with matplotlib --with pymupdf python codigo/figuras.py   # [1 2 3 4 5]
 python3 codigo/gera_artigo.py                    # manuscrito/CAPet_ParaFuzzy_Unisanta.docx
 python3 codigo/word_pdf.py manuscrito/CAPet_ParaFuzzy_Unisanta.docx
@@ -94,3 +94,11 @@ resultados/    varredura.json, estudo_caso.json, serie.json
   cheia: média 0,078 em 0,7 e 0,192 em 0,9 na malha), fração sem regra com o pé dos Q em V/2 (12,4/10,4/4,5 %),
   COG áreas × singletons, custo por anotação (≈0,5 µs CAPet, ≈5,9 µs CAPet-PF em Python puro). Pendências: coautores
   e afiliações, referência exata do Para-Fuzzy 2009, versão anônima para a avaliação duplo-cega.
+- 22/12/2026: `PLANO_Q1.md` escrito (diagnóstico e plano em fases para levar o trabalho a padrão Q1) e as cinco
+  melhorias baratas da sua seção 4 aplicadas (12 páginas, no limite da revista; sem colunas vazias): (1) μ_ER
+  reescalado, D_cr = 2μ_ER − 1, nas Figuras 4b e 5b e na Tabela 3, com parágrafo sobre o que Z acrescenta a ele
+  (sentido da contradição e memória; a suavidade não é exclusiva de Z); (2) para-analisador com histerese de 3 e
+  5 amostras como linha de base (suprime as trocas no patamar, mas só vê o desvio súbito em 68 % das execuções com
+  k = 3, 2 amostras depois, e em nenhuma com k = 5); (3) Tabela 3 em Monte Carlo de 100 execuções da série
+  (média ± dp); (4) Propriedades 2 e 3 com demonstração curta (a 3 agora exclui a origem, onde só RC × RC está
+  ativo); (5) seção "Disponibilidade de código". `estudo_caso.py` leva ~1 min por causa do Monte Carlo.

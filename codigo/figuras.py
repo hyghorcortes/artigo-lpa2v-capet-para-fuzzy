@@ -218,9 +218,10 @@ def fig4():
     ax = axs[1]
     for y in (-0.5, 0, 0.5):
         ax.axhline(y, color="#cccccc", lw=0.5)
-    ax.step(t, [x["z_pa"] for x in s], where="post", color=LARANJA, lw=0.9, label="estado do para-analisador (CAPet), na escala de $Z$")
-    ax.plot(t, [x["z0"] for x in s], color=AQUA, lw=1.0, ls=(0, (1, 1.2)), label="$Z_0$ do Para-Fuzzy com $V_c=V_{ct}=0{,}5$")
-    ax.plot(t, [x["z"] for x in s], color=AZUL, lw=1.1, label="$Z$ do CAPet-PF")
+    ax.step(t, [x["z_pa"] for x in s], where="post", color=LARANJA, lw=0.9, label="para-analisador (CAPet), $Z_{PA}$")
+    ax.plot(t, [x["dcr"] for x in s], color=CINZA, lw=0.9, ls=(0, (4, 1.5, 1, 1.5)), label="$D_{cr} = 2\\mu_{ER} - 1$ (CAPet)")
+    ax.plot(t, [x["z0"] for x in s], color=AQUA, lw=1.0, ls=(0, (1, 1.2)), label="$Z_0$ (Para-Fuzzy fixo)")
+    ax.plot(t, [x["z"] for x in s], color=AZUL, lw=1.1, label="$Z$ (CAPet-PF)")
     ax.set_ylim(-1.05, 1.05)
     ax.set_yticks([-1, -0.5, 0, 0.5, 1])
     ax.yaxis.set_major_formatter(VIRG)
@@ -234,7 +235,8 @@ def fig4():
     ax2.spines["right"].set_visible(True)
     ax2.spines["right"].set_linewidth(0.6)
     ax2.spines["right"].set_color("#444444")
-    ax.legend(loc="upper left", bbox_to_anchor=(0.0, 1.0), ncol=1, frameon=False, handlelength=2.2)
+    ax.legend(loc="lower right", bbox_to_anchor=(1.0, 0.0), ncol=2, frameon=False, handlelength=2.2, columnspacing=1.4,
+              borderaxespad=0.3)
     ax.text(-0.09, 1.0, "(b)", transform=ax.transAxes, fontsize=8, weight="bold")
     # (c) m_e_adj e abstenções
     ax = axs[2]
@@ -278,11 +280,12 @@ def fig5():
     ax.plot(t, [x["m_aj"] for x in s], color=AZUL, lw=1.0, label="$m_{e\\_adj}$ ($=V_c$)")
     ax.plot(t, [x["dc"] for x in s], color=CINZA, lw=0.9, ls=(0, (4, 2)), label="$D_c$")
     ax.plot(t, [x["dct"] for x in s], color=CINZA, lw=0.9, ls=(0, (1, 1.2)), label="$D_{ct}$")
-    ax.set_ylim(-0.05, 0.9)
-    ax.set_yticks([0, 0.25, 0.5, 0.75])
+    ax.plot(t, [x["dcr"] for x in s], color=CINZA, lw=0.9, ls=(0, (4, 1.5, 1, 1.5)), label="$D_{cr}$")
+    ax.set_ylim(-0.05, 1.22)
+    ax.set_yticks([0, 0.25, 0.5, 0.75, 1])
     ax.yaxis.set_major_formatter(VIRG)
     ax.set_xlabel("amostra")
-    ax.legend(loc="center right", frameon=False, handlelength=2.2, fontsize=6.5, ncol=1, borderaxespad=0.3)
+    ax.legend(loc="upper right", frameon=False, handlelength=2.2, fontsize=6.5, ncol=2, borderaxespad=0.2, columnspacing=1.0)
     ax.text(-0.17, 1.0, "(b)", transform=ax.transAxes, fontsize=8, weight="bold")
     salva(fig, "fig5_subito")
 

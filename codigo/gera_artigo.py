@@ -91,6 +91,11 @@ def pc(x, n=0):
     return f"{100 * x:.{n}f}".replace(".", ",")
 
 
+def md(d, n=3):
+    """Média ± desvio-padrão de uma entrada do Monte Carlo."""
+    return f"{f(d['media'], n)} ± {f(d['dp'], n)}"
+
+
 def est(lista):
     return " / ".join(lista) if lista else "—"
 
@@ -129,6 +134,8 @@ def monta():
     dif_max_sbt = max(abs(x["z"] - x["z0"]) for x in SER[sbt["inicio"]:sbt["fim"]])
     z_der_ini = sum(x["z"] for x in SER[der["inicio"]:der["inicio"] + 5]) / 5
     z_der_fim = sum(x["z"] for x in SER[der["fim"] - der["abstencoes"] - 5:der["fim"] - der["abstencoes"]]) / 5
+    MC = EC["monte_carlo"]
+    mct, atr = MC["trechos"], MC["atrasos_subito"]
 
     # ------------------------------------------------------------ primeira parte (uma coluna)
     titulo = "CAPet Para-Fuzzy: Inferência Fuzzy Adaptativa no\nPara-Analisador do Cubo Analisador Paraconsistente"
@@ -159,9 +166,11 @@ def monta():
         "mesma escala. Após um degrau que encheu a memória, um desvio súbito de um dos sensores fez o "
         f"para-analisador trocar de estado {n_apos} amostras depois da falha, com a anotação parada, só pelo recuo "
         "de *m*_{e_adj}, enquanto *Z* se acomodou de forma contínua; num desvio lento, *Z* caiu de forma gradual "
-        "até a abstenção, que o para-analisador atingiu por saltos. Um Para-Fuzzy com valores de controle fixos, "
-        "usado como referência, coincide com o CAPet-PF quando a memória está no estado inicial e difere dele "
-        "quando ela está cheia.")
+        "até a abstenção, que o para-analisador atingiu por saltos. Três referências delimitam o ganho, em 100 "
+        "execuções da série: um Para-Fuzzy com valores de controle fixos coincide com o CAPet-PF quando a memória "
+        "está no estado inicial e difere dele quando ela está cheia; o para-analisador com histerese suprime as "
+        "trocas no patamar, mas atrasa ou perde a resposta ao desvio súbito; e o grau de evidência resultante, "
+        "que já é contínuo, não distingue o sentido da contradição.")
     A(p("Resumo", "**Resumo:** " + resumo, tam=20).replace("<w:r><w:rPr><w:b/><w:sz w:val=\"20\"/>",
                                                            "<w:r><w:rPr><w:b/><w:sz w:val=\"22\"/>", 1))
     A(p("PalavrasChave", "**Palavras-chave:** Lógica Paraconsistente Anotada, LPA2v, CAPet, Para-Fuzzy, "
@@ -187,9 +196,12 @@ def monta():
         "the discrete state on the same scale. After a step that filled the memory, a sudden deviation of one "
         f"sensor made the para-analyser change state {n_apos} samples after the fault, with the annotation at rest, "
         "only because *m*_{e_adj} receded, whereas *Z* settled continuously; during a slow deviation, *Z* fell "
-        "gradually to the abstention, which the para-analyser reached in jumps. A Para-Fuzzy with fixed control "
-        "values, used as reference, coincides with the CPAet Para-Fuzzy when the memory is in its initial state "
-        "and differs from it when the memory is full.")
+        "gradually to the abstention, which the para-analyser reached in jumps. Three references bound the gain, "
+        "over 100 runs of the series: a Para-Fuzzy with fixed control values coincides with the CPAet Para-Fuzzy "
+        "when the memory is in its initial state and differs from it when the memory is full; the para-analyser "
+        "with hysteresis suppresses the state changes on the plateau but delays or misses the response to the "
+        "sudden deviation; and the resulting evidence degree, already continuous, does not tell the direction of "
+        "the contradiction.")
     A(p("Resumo", "**Abstract:** " + abstract))
     A(p("PalavrasChave", "**Keywords:** Paraconsistent Annotated Logic, PAL2v, CPAet, Para-Fuzzy, Fuzzy Logic, "
                          "Redundant Sensors"))
@@ -230,9 +242,11 @@ def monta():
       "para-analisador; (iii) a varredura do reticulado para três alturas de corte; (iv) um estudo de caso com "
       "dois sensores redundantes de temperatura, com um patamar sobre o limite de certeza, um desvio súbito e um "
       "desvio lento de um dos sensores, em que o estado do para-analisador e o valor *Z* são comparados amostra a "
-      "amostra; e (v) a comparação, no reticulado e na série, entre o CAPet-PF e o Para-Fuzzy com valores de "
-      "controle fixos, que separa o efeito da inferência fuzzy do efeito da adaptação dos valores de controle e "
-      "mostra em que condições cada um aparece. A Seção 2 resume a LPA2v, o CAPet e o Para-Fuzzy, a Seção 3 "
+      "amostra; e (v) a comparação, no reticulado e em 100 execuções da série, entre o CAPet-PF e três "
+      "referências: o Para-Fuzzy com valores de controle fixos, que separa o efeito da inferência fuzzy do efeito "
+      "da adaptação dos valores de controle; o para-analisador com histerese, que é a correção usual para trocas "
+      "de estado por ruído; e o grau de evidência resultante do próprio CAPet, que já é contínuo e diz o que *Z* "
+      "acrescenta a ele. A Seção 2 resume a LPA2v, o CAPet e o Para-Fuzzy, a Seção 3 "
       "descreve o CAPet-PF, a Seção 4 apresenta os resultados, a Seção 5 os discute e a Seção 6 conclui.")
 
     # ------------------------------------------------------------ 2. fundamentos
@@ -370,22 +384,35 @@ def monta():
     p3_max = max(q["dz_max"] for q in p3)
     p3_trocas = max(q["trocas_pa"] for q in p3)
     T("Quatro propriedades do nó foram conferidas numericamente, na malha de passo 0,1 do losango, deslocada de "
-      "0,05 para não cair sobre os eixos.")
+      "0,05 para não cair sobre os eixos; a segunda e a terceira têm demonstração curta.")
     T("**Propriedade 1 – Redução ao Para-Fuzzy.** Com a memória no estado inicial, *m*_{e_adj} = 0,5, "
       "*V*_{c} = *V*_{ct} = 0,5 e as funções da Equação (7) têm os picos do Para-Fuzzy original; o bloco é o "
       f"Para-Fuzzy. A diferença de *Z* entre o CAPet-PF com *m*_{{e_adj}} = 0,5 e o bloco com os valores de "
       f"controle fixos em 1/2 foi {f(VA['p1'], 1)} em todos os pontos da malha.")
-    T("**Propriedade 2 – Antissimetria.** As funções dos dois eixos são simétricas em relação à origem e a "
-      "base de regras troca t por F e ⊤→t por ⊤→F quando *D*_{c} troca de sinal; a escala de saída também é "
-      "antissimétrica. Logo *Z*(−*D*_{c}, *D*_{ct}) = −*Z*(*D*_{c}, *D*_{ct}). O maior desvio na malha, para as "
-      f"três alturas de corte, foi {max(VA['p2'].values()):.0e}".replace("e-", " × 10^{−").replace(".", ",") + "}.")
-    T("**Propriedade 3 – Continuidade.** Fora da abstenção, *Z* é contínuo em (*D*_{c}, *D*_{ct}) e em "
-      "*m*_{e_adj}: pertinências, mínimos, máximos e a Equação (9) são contínuos enquanto houver alguma regra "
-      "ativa, o que vale em todo o losango menos a origem, e a ponta de ⊥ só muda de lado onde ⊥ está ativo, "
-      "|*D*_{ct}| > *V*_{ct}, que é região de abstenção. Em cinco pontos fixos do reticulado, com *m*_{e_adj} "
-      f"percorrendo de 0,5 a 0,9 em passos de 0,001, a maior variação de *Z* por passo foi {f(p3_max)}, "
-      f"enquanto o estado do para-analisador trocou até {p3_trocas} vezes no mesmo percurso, com a anotação "
-      "parada.")
+    T("**Propriedade 2 – Antissimetria.** *Z*(−*D*_{c}, *D*_{ct}) = −*Z*(*D*_{c}, *D*_{ct}). "
+      "*Demonstração.* Pela Equação (7), as funções do eixo da certeza são espelhadas duas a duas, "
+      "μ_{t}(−*x*) = μ_{F}(*x*), μ_{Qt}(−*x*) = μ_{QF}(*x*) e μ_{RCt}(−*x*) = μ_{RCF}(*x*), e as do eixo da "
+      "contradição não dependem de *D*_{c}. A Tabela 1 é invariante pela troca simultânea das colunas t↔F, "
+      "Qt↔QF e RCt↔RCF e dos estados t↔F, Qt→⊤↔QF→⊤, Qt→⊥↔QF→⊥, Q⊤→t↔Q⊤→F e Q⊥→t↔Q⊥→F, com ⊤ e ⊥ fixos; "
+      "logo, pela Equação (8), a ativação de cada estado em −*D*_{c} é a do seu par em *D*_{c}. Na escala "
+      "cíclica, cada par tem centros opostos, ⊤ está em 0 e *Z*_{⊥} = sinal(*D*_{c}) troca de sinal; como os "
+      "pesos *a*_{k}(2 − *a*_{k}) são os mesmos, a Equação (9) troca de sinal. ∎ Na malha, o maior valor de "
+      "|*Z*(−*D*_{c}, *D*_{ct}) + *Z*(*D*_{c}, *D*_{ct})|, para as três alturas de corte, foi "
+      f"{max(VA['p2'].values()):.0e}".replace("e-", " × 10^{−").replace(".", ",") + "}, erro de arredondamento.")
+    T("**Propriedade 3 – Continuidade.** Fora da abstenção e da origem, *Z* é contínuo em (*D*_{c}, *D*_{ct}) e "
+      "em *m*_{e_adj}. *Demonstração.* Cada pertinência da Equação (7) é um triângulo cujos vértices, 0, ±*V*/2, "
+      "±*V* e ±1, dependem continuamente de *V*; logo é contínua em (*x*, *V*) para 0 < *V* < 1, e *V*_{c} e "
+      "*V*_{ct} são funções contínuas de *m*_{e_adj}. Mínimo e máximo preservam a continuidade, de modo que as "
+      "ativações *a*_{k} da Equação (8) e os pesos *a*_{k}(2 − *a*_{k}) são contínuos. Os centros *Z*_{k} são "
+      "constantes, exceto *Z*_{⊥} = sinal(*D*_{c}). A Equação (9) é um quociente de funções contínuas, contínuo "
+      "onde o denominador é positivo, isto é, onde alguma regra está ativa: como os termos Q têm o pé na origem, "
+      "toda anotação com *D*_{c} ≠ 0 ativa Qt ou QF e toda anotação com *D*_{ct} ≠ 0 ativa Q⊤ ou Q⊥, e a "
+      "Tabela 1 tem regra para Q × Q, Q × RC e RC × Q; só a origem, em que apenas RC × RC está ativo, fica sem "
+      "regra. Resta a descontinuidade de *Z*_{⊥}, que só entra em *Z* quando *a*_{⊥} > 0, isto é, quando "
+      "|*D*_{ct}| > *V*_{ct} = 1 − *m*_{e_adj}, e aí 1 − |*D*_{ct}| < *m*_{e_adj}: é a região de abstenção. ∎ "
+      "Em cinco pontos fixos do reticulado, com *m*_{e_adj} percorrendo de 0,5 a 0,9 em passos de 0,001, a maior "
+      f"variação de *Z* por passo foi {f(p3_max)}, enquanto o estado do para-analisador trocou até {p3_trocas} "
+      "vezes no mesmo percurso, com a anotação parada.")
     T("**Propriedade 4 – Concordância com o para-analisador.** As fronteiras do para-analisador coincidem com os "
       "picos ±*V* das funções Q e com os pontos em que RC cruza Q, de modo que o estado discreto tende a ser o "
       "dominante do bloco. Nos pontos da malha fora da abstenção, o estado do para-analisador esteve entre os "
@@ -475,28 +502,37 @@ def monta():
       f"{sbt['fim'] - 1}); desvio crescente de −{f(pr['deriva'], 2)} °C por amostra somado ao súbito "
       f"({der['inicio']} a {der['fim'] - 1}), que faz a contradição crescer; e sensor B morto, com leitura 0 e "
       f"λ = 1 ({mor['inicio']} a {mor['fim'] - 1}); desvio fixo, deriva e falha total são os modos de falha de "
-      "sensor usuais no diagnóstico de falhas [@isermann2006]. Além dos dois nós, um bloco Para-Fuzzy com os valores de "
-      "controle fixos em 1/2 recebe a mesma anotação; o seu valor único, *Z*_{0}, separa o efeito da inferência "
-      "fuzzy do efeito da adaptação dos valores de controle. Para comparar as classificações na mesma escala, o "
-      "estado do para-analisador é colocado na posição *Z*_{k} que ocupa na escala cíclica, chamada aqui "
-      "*Z*_{PA}. A Tabela 3 resume cada trecho: trocas de estado do para-analisador e trocas do conjunto de "
-      "estados dominantes do bloco, passo médio de *Z*_{PA}, de *Z* e de *Z*_{0} entre amostras consecutivas, "
-      "maior salto de *Z*, diferença média entre *Z* e *Z*_{0} e abstenções.")
+      "sensor usuais no diagnóstico de falhas [@isermann2006]. Três referências acompanham os dois nós. Um bloco "
+      "Para-Fuzzy com os valores de controle fixos em 1/2 recebe a mesma anotação; o seu valor único, *Z*_{0}, "
+      "separa o efeito da inferência fuzzy do efeito da adaptação dos valores de controle. O grau de evidência "
+      "resultante do CAPet, reescalado a [−1, 1] como *D*_{cr} = 2μ_{ER} − 1, é a saída contínua que o CAPet já "
+      "tem e diz o que *Z* acrescenta a ela. E o para-analisador com histerese de *k* amostras, que só muda de "
+      "estado depois de *k* amostras consecutivas no novo estado, com *k* = 3 e *k* = 5, é a correção usual para "
+      "trocas de estado por ruído em classificadores com limiar. Para comparar as classificações na mesma "
+      "escala, o estado do para-analisador é colocado na posição *Z*_{k} que ocupa na escala cíclica, chamada "
+      f"aqui *Z*_{{PA}}. A Tabela 3 resume cada trecho em {MC['execucoes']} execuções da série, com outros desvios "
+      "de calibração e ruídos (média ± desvio-padrão): trocas de estado do para-analisador, sem e com histerese "
+      "de 3 amostras, trocas do conjunto de estados dominantes do bloco, passo médio de *Z*_{PA}, de *Z*, de "
+      "*Z*_{0} e de *D*_{cr} entre amostras consecutivas, diferença média entre *Z* e *Z*_{0} e abstenções. Os "
+      "parágrafos seguintes comentam a execução da Figura 4.")
     nomes = {"normal": "Normal, 63 °C", "subida": "Subida", "patamar": "Patamar, 90 °C", "degrau": "Degrau, 96 °C",
-             "subito": "B, desvio súbito", "deriva": "B, desvio crescente", "morto": "B morto"}
-    linhas = [["Trecho", "Amostras", "Trocas\nCAPet", "Trocas\nCAPet-PF", "Passo\n*Z*_{PA}", "Passo\n*Z*",
-               "Passo\n*Z*_{0}", "Salto máx.\n*Z*", "|*Z* − *Z*_{0}|\nmédio", "Absten-\nções"]]
+             "subito": "B, desvio súbito", "deriva": "B, deriva", "morto": "B morto"}
+    linhas = [["Trecho", "Trocas\nCAPet", "Trocas CAPet\nhisterese 3", "Trocas\nCAPet-PF", "Passo\n*Z*_{PA}",
+               "Passo\n*Z*", "Passo\n*Z*_{0}", "Passo\n*D*_{cr}", "|*Z* − *Z*_{0}|\nmédio", "Absten-\nções"]]
     for k in ("normal", "subida", "patamar", "degrau", "subito", "deriva", "morto"):
-        m = tr[k]
-        linhas.append([nomes[k], f"{m['inicio']}–{m['fim'] - 1}", str(m["trocas_pa"]), str(m["trocas_dominante"]),
-                       f(m["passo_medio_z_pa"]), f(m["passo_medio_z"]), f(m["passo_medio_z0"]),
-                       f(m["salto_max_z"], 2), f(m["dif_z_z0_media"]), str(m["abstencoes"])])
-    tab3 = (legenda("Tabela", 3, "Trechos da série da Figura 4. Trocas: mudanças do estado do para-analisador "
-                    "(CAPet) e do conjunto de estados dominantes (CAPet-PF) entre amostras consecutivas. Passo: média "
-                    "de |Δ*Z*_{PA}|, |Δ*Z*| e |Δ*Z*_{0}| entre amostras consecutivas; salto máximo: o maior |Δ*Z*|. "
-                    "*Z*_{PA} é a posição do estado discreto na escala de *Z*; *Z*_{0} é o valor único do Para-Fuzzy "
-                    "com valores de controle fixos. As abstenções são comuns aos dois nós.", ultimo=False)
-            + tabela(linhas, [1750, 850, 750, 850, 800, 750, 750, 900, 1000, 1296], alinhamento="lccccccccc")
+        m = mct[k]
+        linhas.append([nomes[k], md(m["trocas_pa"], 1), md(m["trocas_pa_h3"], 1), md(m["trocas_dominante"], 1),
+                       md(m["passo_medio_z_pa"]), md(m["passo_medio_z"]), md(m["passo_medio_z0"]),
+                       md(m["passo_medio_dcr"]), md(m["dif_z_z0_media"]), md(m["abstencoes"], 1)])
+    tab3 = (legenda("Tabela", 3, f"Trechos da série da Figura 4 em {MC['execucoes']} execuções com outros desvios "
+                    "de calibração e ruídos (média ± desvio-padrão). Trocas: mudanças do estado do para-analisador "
+                    "(CAPet), sem histerese e com histerese de 3 amostras, e do conjunto de estados dominantes "
+                    "(CAPet-PF) entre amostras consecutivas. Passo: média de |Δ*Z*_{PA}|, |Δ*Z*|, |Δ*Z*_{0}| e "
+                    "|Δ*D*_{cr}| entre amostras consecutivas. *Z*_{PA} é a posição do estado discreto na escala de "
+                    "*Z*; *Z*_{0} é o valor único do Para-Fuzzy com valores de controle fixos; "
+                    "*D*_{cr} = 2μ_{ER} − 1 é o grau de evidência resultante do CAPet, comum aos dois nós, assim "
+                    "como as abstenções.", ultimo=False)
+            + tabela(linhas, [1300, 880, 900, 880, 980, 980, 980, 980, 980, 836], alinhamento="lccccccccc", tam=16)
             + p("CorpoSemRecuo", "", '<w:spacing w:after="0"/>'))
     nor = tr["normal"]
     T(f"No trecho normal, a memória encheu-se de pares de qualidade perto de 0,85 e *m*_{{e_adj}} subiu a "
@@ -510,7 +546,8 @@ def monta():
     T(f"O patamar a {pr['t_alta']:.0f} °C é o caso de fronteira. Com *D*_{{c}} ≈ 0,5 = *V*_{{c}} e *D*_{{ct}} ≈ 0, "
       f"o para-analisador alternou entre t, Qt→⊥ e Qt→⊤ ({pc(pat['estados']['t'])} %, "
       f"{pc(pat['estados']['Qt→⊥'])} % e {pc(pat['estados']['Qt→⊤'])} % das amostras), com {pat['trocas_pa']} "
-      f"trocas em {pat['amostras']} amostras e passo médio de *Z*_{{PA}} igual a {f(pat['passo_medio_z_pa'])}. "
+      f"trocas em {pat['amostras']} amostras e passo médio de *Z*_{{PA}} igual a {f(pat['passo_medio_z_pa'])} "
+      f"({md(mct['patamar']['trocas_pa'], 1)} trocas nas {MC['execucoes']} execuções, Tabela 3). "
       f"*Z* ficou em {f(pat['z_medio'], 2)} com passo médio {f(pat['passo_medio_z'])}, {razao_pat:.0f} vezes "
       "menor, e salto máximo "
       f"{f(pat['salto_max_z'], 3)}. A posição da anotação sobre o pico de Qt faz Qt→⊤ e Qt→⊥ se alternarem como "
@@ -522,8 +559,9 @@ def monta():
     d.figura(FIG / "fig4_serie.png", 4,
              "Estudo de caso. (a) Leituras dos dois sensores e temperatura do processo; os trechos estão "
              "nomeados no alto e as faixas cinza marcam as falhas do sensor B. (b) Estado do para-analisador do "
-             "CAPet, na posição que ocupa na escala cíclica de *Z* (eixo da direita), valor único *Z*_{0} do "
-             "Para-Fuzzy com valores de controle fixos e valor único *Z* do CAPet-PF. (c) Altura de corte "
+             "CAPet, na posição que ocupa na escala cíclica de *Z* (eixo da direita), grau de evidência resultante "
+             "reescalado *D*_{cr} = 2μ_{ER} − 1, valor único *Z*_{0} do Para-Fuzzy com valores de controle fixos e "
+             "valor único *Z* do CAPet-PF. (c) Altura de corte "
              "*m*_{e_adj}, comum aos dois nós, e amostras com abstenção.",
              largura_total=True, largura_cm=16.0)
     d.largura_total_fim()
@@ -552,8 +590,8 @@ def monta():
     d.figura(FIG / "fig5_subito.png", 5,
              f"Desvio súbito do sensor B (amostras {sbt['inicio'] - 8} a {sbt['fim'] - 1}). (a) Estado do "
              "para-analisador do CAPet na escala de *Z*, *Z*_{0} do Para-Fuzzy com valores de controle fixos e "
-             "*Z* do CAPet-PF. (b) Altura de corte *m*_{e_adj}, que é o valor de controle *V*_{c}, e graus "
-             "*D*_{c} e *D*_{ct} da anotação.", largura_cm=7.6)
+             "*Z* do CAPet-PF. (b) Altura de corte *m*_{e_adj}, que é o valor de controle *V*_{c}, graus "
+             "*D*_{c} e *D*_{ct} da anotação e grau de evidência resultante reescalado *D*_{cr}.", largura_cm=7.6)
     T(f"Com o desvio crescente somado ao súbito, a contradição cresce "
       f"{f(pr['deriva'] / (pr['t_max'] - pr['t_min']), 4)} por amostra e *m*_{{e_adj}} volta a 0,5. O "
       f"para-analisador foi de t a ⊤ em {der['trocas_pa']} trocas, por Qt→⊤ e Q⊤→t, com saltos de "
@@ -563,6 +601,26 @@ def monta():
       f"1 − *m*_{{e_adj}} = 0,5. Com o sensor B morto, *D*_{{ct}} = μ ≈ 0,9 e os dois nós se abstiveram em todas "
       f"as {mor['amostras']} amostras; o para-analisador deu ⊤ e *Z* ficou em {f(mor['z_medio'], 2)}, entre ⊤ e "
       "Q⊤→F, porque *D*_{c} é levemente negativo. Nesses dois trechos, *Z*_{0} e *Z* coincidem de novo.")
+    sb_mc, pa_mc, de_mc = mct["subida"], mct["patamar"], mct["deriva"]
+    T("As duas outras referências da Tabela 3 delimitam o ganho. A histerese faz o que se espera dela: com 3 "
+      f"amostras, as trocas do para-analisador caem de {md(sb_mc['trocas_pa'], 1)} para "
+      f"{md(sb_mc['trocas_pa_h3'], 1)} na subida e de {md(pa_mc['trocas_pa'], 1)} para "
+      f"{md(pa_mc['trocas_pa_h3'], 1)} no patamar, e com 5 amostras para {md(sb_mc['trocas_pa_h5'], 1)} e "
+      f"{md(pa_mc['trocas_pa_h5'], 1)}. O preço é o atraso e a cegueira a transitórios curtos: no desvio súbito, o "
+      f"para-analisador sem histerese, *Z* e *D*_{{cr}} responderam na própria amostra da falha em todas as "
+      f"execuções; com histerese de 3 amostras, o para-analisador registrou a passagem por Qt→⊤ em "
+      f"{pc(atr['pa_h3']['fracao_com_resposta'])} % das execuções, {atr['pa_h3']['atraso_medio']:.0f} amostras "
+      f"depois, e com 5 amostras não a registrou em nenhuma, porque a passagem durou menos de cinco amostras. "
+      "A histerese tampouco muda a natureza da saída: na deriva, o para-analisador com histerese ainda desce em "
+      f"{md(de_mc['trocas_pa_h3'], 1)} degraus de 1/6. Quanto a *D*_{{cr}}, ele já é contínuo, e o seu passo "
+      f"médio, entre {f(min(m['passo_medio_dcr']['media'] for m in mct.values()))} e "
+      f"{f(max(m['passo_medio_dcr']['media'] for m in mct.values()))}, é da ordem do de *Z*: a suavidade não é "
+      "exclusiva de *Z*. O que *Z* acrescenta é o sentido da contradição e o estado: *D*_{cr} = ±(1 − *d*) depende "
+      "de *D*_{ct} ao quadrado e vale o mesmo para ⊤ e ⊥, para Qt→⊤ e Qt→⊥, enquanto *Z* e as ativações dizem de "
+      "que lado está a contradição; e *D*_{cr} acompanha só a anotação, de modo que no desvio súbito caiu de "
+      f"{f(SB['dcr_antes'], 2)} para {f(SB['dcr_inicio'], 2)} e ali ficou ({f(SB['dcr_fim'], 2)} no fim do "
+      "trecho), enquanto *Z* registrou também a renovação da memória. *D*_{cr} e *Z* são complementares: um mede "
+      "quanto a anotação se afasta da certeza, o outro diz em que direção e com que confiança a memória a lê.")
     linhas = [["*T*_{alta}\n(°C)", "Grau", "*m*_{e_adj}", "Trocas\nCAPet", "Trocas\nCAPet-PF", "Passo\n*Z*_{PA}",
                "Passo\n*Z*", "Passo\n*Z*_{0}"]]
     for q in sens:
@@ -572,7 +630,7 @@ def monta():
     tab4 = (legenda("Tabela", 4, f"Patamar (amostras {pat['inicio']} a {pat['fim'] - 1}) para três temperaturas, "
                     "médias de 100 execuções: *m*_{e_adj} médio, trocas de estado e passo médio de *Z*_{PA}, de "
                     "*Z* e de *Z*_{0}.", ultimo=False)
-            + tabela(linhas, [560, 500, 600, 560, 640, 560, 560, 726], alinhamento="cccccccc", tam=16)
+            + tabela(linhas, [560, 480, 600, 640, 640, 560, 560, 666], alinhamento="cccccccc", tam=16)
             + p("CorpoSemRecuo", "", '<w:spacing w:after="0"/>'))
     s90, s93, s96 = sens
     T(f"A Tabela 4 repete o patamar para {s90['t_alta']:.0f}, {s93['t_alta']:.0f} e {s96['t_alta']:.0f} °C, "
@@ -641,8 +699,10 @@ def monta():
       f"anotação custa cerca de {f(custo['capet'], 1)} μs no CAPet e {f(custo['capet_pf'], 1)} μs no CAPet-PF, "
       "o que permite usar o CAPet-PF no lugar do CAPet em redes de nós [@cortes2023] e em algoritmos que "
       "encadeiam nós, como os extratores de efeitos da contradição [@sensors2021].")
-    T("Os resultados vêm de dados simulados, com dois sensores, uma falha por vez e os parâmetros do código "
-      "publicado do CAPet. A validação com sensores reais, com redes de nós CAPet-PF e com outras geometrias de "
+    T(f"Os resultados vêm de dados simulados, com dois sensores, uma falha por vez e os parâmetros do código "
+      f"publicado do CAPet; os desvios-padrão da Tabela 3, em {MC['execucoes']} execuções, mostram que as trocas do "
+      "para-analisador variam muito de uma execução a outra, mas o passo de *Z* e a diferença entre *Z* e *Z*_{0} "
+      "quase não variam. A validação com sensores reais, com redes de nós CAPet-PF e com outras geometrias de "
       "funções de pertinência fica para trabalhos futuros.")
 
     # ------------------------------------------------------------ 6. conclusão
@@ -661,9 +721,17 @@ def monta():
       "degraus durante um desvio lento, enquanto *Z* ficou estável no patamar, acomodou-se de forma contínua "
       "após o desvio súbito e desceu de forma gradual no desvio lento, até a abstenção comum aos dois nós. A "
       "comparação com um Para-Fuzzy de valores de controle fixos mostrou que a adaptação só atua com a memória "
-      "cheia e durante a renovação da janela, e que é nesse transitório que ela faz diferença. O CAPet-PF é, "
+      "cheia e durante a renovação da janela, e que é nesse transitório que ela faz diferença; a histerese no "
+      "para-analisador suprime as trocas no patamar, mas atrasa ou perde a resposta ao desvio súbito; e o grau de "
+      "evidência resultante, já contínuo, não diz o sentido da contradição, que *Z* diz. O CAPet-PF é, "
       "assim, indicado quando a saída do nó alimenta um sinal contínuo ou um operador que acompanha tendências; "
       "a decisão de abster-se, que é binária por natureza, continua a cargo do filtro de evidência do CAPet.")
+
+    A(secao("Disponibilidade de código"))
+    T("O código em Python do nó CAPet-PF, da varredura do reticulado, da simulação do estudo de caso e das figuras, "
+      "com os arquivos de resultados que geram as tabelas e os valores citados no texto, só usa a biblioteca padrão "
+      "e será publicado em repositório público no GitHub após a aceitação do artigo; até lá, pode ser obtido com o "
+      "autor.")
 
     A(secao("Uso de IA generativa"))
     T("O Claude Code (Anthropic, San Francisco, CA, EUA), com o modelo Claude Fable 5.1, foi usado para escrever o "
