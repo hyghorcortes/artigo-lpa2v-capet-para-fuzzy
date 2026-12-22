@@ -15,6 +15,7 @@ Só a biblioteca padrão.
 """
 import re
 import struct
+from pathlib import Path
 import zipfile
 from datetime import datetime, timezone
 from xml.sax.saxutils import escape
@@ -48,7 +49,7 @@ GREGAS = {"mu": "μ", "lambda": "λ", "theta": "θ", "varepsilon": "ε", "sigma"
           "times": "×", "to": "→", "rightarrow": "→", "ne": "≠", "neq": "≠", "quad": "\u2003", ",": "\u2009",
           ";": "\u2005", "infty": "∞", "ldots": "…", "varphi": "φ", "phi": "φ", "alpha": "α", "beta": "β",
           "minus": "−", "pi": "π", "perp": "⊥", "top": "⊤", "bot": "⊥", "{": "{", "}": "}", "lfloor": "⌊",
-          "rfloor": "⌋", "mid": "|", "leftarrow": "←", "gets": "←", "lt": "<", "gt": ">", "%": "%"}
+          "rfloor": "⌋", "mid": "|", "sum": "∑", "leftarrow": "←", "gets": "←", "lt": "<", "gt": ">", "%": "%"}
 FONTE_MAT = '<w:rPr><w:rFonts w:ascii="Cambria Math" w:hAnsi="Cambria Math"/></w:rPr>'
 
 
@@ -261,7 +262,12 @@ def _bordas(sz=6, lados=("top", "left", "bottom", "right"), cor="000000"):
     return "".join(f'<w:{l} w:val="single" w:sz="{sz}" w:space="0" w:color="{cor}"/>' for l in lados)
 
 
-def _drawing(rid, n, cx, cy, nome):
+def _drawing(rid, n, cx, cy, nome, rid_svg=None):
+    """Imagem em linha. Com rid_svg, o Word 2016+ usa o SVG (vetorial, inclusive no PDF) e o PNG é a reserva."""
+    blip = f'<a:blip r:embed="{rid}"/>' if not rid_svg else (
+        f'<a:blip r:embed="{rid}"><a:extLst><a:ext uri="{{96DAC541-7B7A-43D3-8B79-37D633B846F1}}">'
+        f'<asvg:svgBlip xmlns:asvg="http://schemas.microsoft.com/office/drawing/2016/SVG/main" r:embed="{rid_svg}"/>'
+        '</a:ext></a:extLst></a:blip>')
     return ('<w:r><w:drawing>'
             f'<wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="{cx}" cy="{cy}"/>'
             f'<wp:docPr id="{n}" name="{nome}"/><wp:cNvGraphicFramePr>'
@@ -270,7 +276,7 @@ def _drawing(rid, n, cx, cy, nome):
             '<a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">'
             '<pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr>'
             f'<pic:cNvPr id="{n}" name="{nome}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill>'
-            f'<a:blip r:embed="{rid}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm>'
+            f'{blip}<a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm>'
             f'<a:off x="0" y="0"/><a:ext cx="{cx}" cy="{cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/>'
             '</a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>')
 
@@ -322,13 +328,12 @@ def tabela(linhas, larguras, cabecalho=1, alinhamento=None, sombra=(), tam=18, f
             if k in fios_extra:
                 fio += '<w:top w:val="single" w:sz="4" w:space="0" w:color="000000"/>'
             jc = {"l": "left", "c": "center", "r": "right"}[alinhamento[c]]
-            marc = f"**{cel}**" if k < cabecalho and cel else cel
             x += (f'<w:tc><w:tcPr><w:tcW w:w="{w}" w:type="dxa"/>'
                   + (f"<w:tcBorders>{fio}</w:tcBorders>" if fio else "")
                   + ('<w:shd w:val="clear" w:color="auto" w:fill="E6E6E6"/>' if (k, c) in sombra else "")
                   + '<w:vAlign w:val="center"/></w:tcPr>'
-                  + p("TabelaTexto", marc, f'<w:jc w:val="{jc}"/>' + ("<w:keepNext/>" if k < len(linhas) - 1 and k not in quebras else ""),
-                      tam=tam)
+                  + p("TabelaTexto", cel, f'<w:jc w:val="{jc}"/>' + ("<w:keepNext/>" if k < len(linhas) - 1 and k not in quebras else ""),
+                      tam=tam, b=k < cabecalho)
                   + "</w:tc>")
         x += "</w:tr>"
     return x + "</w:tbl>"
@@ -493,16 +498,23 @@ class Documento:
         self._quebra(1, primeira=False)
 
     def imagem(self, caminho_png, largura_cm):
-        dados = open(caminho_png, "rb").read()
+        """Insere o PNG; se houver um .svg de mesmo nome ao lado, embute-o também, e o Word usa o vetor."""
+        caminho_png = Path(caminho_png)
+        dados = caminho_png.read_bytes()
         w, h = _jpeg_ou_png_dim(dados)
         n = len(self.imagens) + 1
         rid = f"rIdImg{n}"
         self.imagens.append((rid, f"imagem{n}.png", dados))
+        rid_svg = None
+        svg = caminho_png.with_suffix(".svg")
+        if svg.exists():
+            rid_svg = f"rIdSvg{n}"
+            self.imagens.append((rid_svg, f"imagem{n}.svg", svg.read_bytes()))
         cx = int(largura_cm * 360000)
         cy = int(cx * h / w)
         self.n_desenho += 1
-        return (f'<w:p><w:pPr><w:pStyle w:val="Figura"/></w:pPr>{_drawing(rid, self.n_desenho, cx, cy, f"Figura {n}")}'
-                '</w:p>')
+        return (f'<w:p><w:pPr><w:pStyle w:val="Figura"/></w:pPr>'
+                f'{_drawing(rid, self.n_desenho, cx, cy, f"Figura {n}", rid_svg)}</w:p>')
 
     def figura(self, caminho_png, n, legenda_marcada, largura_total=False, largura_cm=None):
         larg = LARG_TEXTO if largura_total else LARG_COL
@@ -534,7 +546,7 @@ class Documento:
                  '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
                  '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
                  '<Default Extension="xml" ContentType="application/xml"/>'
-                 '<Default Extension="png" ContentType="image/png"/>'
+                 '<Default Extension="png" ContentType="image/png"/><Default Extension="svg" ContentType="image/svg+xml"/>'
                  '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>'
                  '<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>'
                  '<Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/>'
@@ -567,7 +579,7 @@ class Documento:
                '<w:characterSpacingControl w:val="doNotCompress"/><m:mathPr><m:mathFont m:val="Cambria Math"/>'
                '<m:dispDef/><m:lMargin m:val="0"/><m:rMargin m:val="0"/><m:defJc m:val="centerGroup"/>'
                '<m:wrapIndent m:val="1440"/><m:intLim m:val="subSup"/><m:naryLim m:val="undOvr"/></m:mathPr>'
-               '<w:themeFontLang w:val="pt-BR"/><w:compat><w:compatSetting w:name="compatibilityMode" '
+               '<w:themeFontLang w:val="pt-BR"/><w:doNotAutoCompressPictures/><w:compat><w:compatSetting w:name="compatibilityMode" '
                'w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat></w:settings>')
         linha1 = f"Unisanta Science and Technology, {ano}"
         linha2 = (f"Published Online {ano} {revista}\u2003\u2003http://periodicos.unisanta.br/index.php/sat")

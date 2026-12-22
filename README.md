@@ -4,17 +4,39 @@ Novo artigo que une o Analisador Paraconsistente Cúbico com Filtro de Evidênci
 
 **Autor:** Hyghor Miranda Côrtes
 
-## A definir pelo autor
+## Contribuição
 
-- Título, contribuição central e estudo de caso.
-- Coautores e afiliações.
-- O que exatamente é o "Para-Fuzzy" neste artigo (método, referência de origem e código).
+O **CAPet-PF**: o CAPet com o para-analisador (passo 7 do algoritmo, que classifica (D_c, D_ct) num dos doze
+estados com os limites ±m_e_adj e ±(1 − m_e_adj)) trocado pelo bloco Para-Fuzzy de Da Silva Filho (2009), com os
+valores de controle das funções de pertinência presos à altura de corte do cubo: V_c = m_e_adj no eixo da certeza
+e V_ct = 1 − m_e_adj no da contradição. Filtro de evidência, abstenção e μ_ER do CAPet não mudam. Saída: μ_ER e
+abstenção (CAPet) mais o valor único Z em [−1, 1] e as ativações dos doze estados (Para-Fuzzy). Em m_e_adj = 0,5 o
+bloco é o Para-Fuzzy original.
+
+Decisões de projeto (ver `codigo/para_fuzzy.py`):
+- picos das funções triangulares em ±1, ±V, ±V/2 (os do Para-Fuzzy com V = 1/2); o pé interno dos termos Q fica
+  na origem, como na implementação do artigo da ESWA 2022 (`~/MATLAB/09 - LIVRO - PAULO SANTOS/CAPÍTULO 5/
+  livro-aplic-lpa2v-cap06-ddf-redes-dados-python/app/parafuzzy/etapa4_parafuzzy.py`): com o pé em V/2 (desenho
+  do capítulo 5 do livro), o quadrado central só ativaria combinações RC × RC, que a tabela de regras deixa sem
+  estado, e o bloco ficaria sem saída;
+- escala cíclica de saída ⊥ (−1), F (−1/2), ⊤ (0), t (+1/2), ⊥ (+1), passo 1/6; ⊥ entra na ponta do lado de D_c;
+- defuzzificação COG com áreas (peso a(2 − a)), como no capítulo 5 do livro; forma com singletons disponível
+  (difere no máximo 0,079 na malha);
+- referência de comparação: um Para-Fuzzy com V_c = V_ct = 1/2 fixos (valor único Z_0) recebe a mesma anotação
+  no estudo de caso, para separar o efeito da inferência fuzzy do efeito da adaptação dos valores de controle.
+- A definir pelo autor: coautores e afiliações; a referência exata da Lógica Para-Fuzzy (adotou-se "Santos:
+  Paralogike, 2009", a confirmar).
 
 ## Trabalhos de origem
 
 - H. M. Côrtes, P. E. Santos, J. I. da Silva Filho. *Cubic Paraconsistent Analysers with Evidence Filter and Temporal Analysis*. **Expert Systems with Applications**, 230, 120536, 2023.
 - H. M. Côrtes. *Cubo analisador paraconsistente com filtro de evidências e análise temporal*. Tese de doutorado, Centro Universitário FEI, 2023.
-- Para-Fuzzy: referência a definir.
+- J. I. da Silva Filho. *Lógica Para-Fuzzy: um método de aplicação da lógica paraconsistente e fuzzy em sistemas
+  de controle híbridos*. Santos: Paralogike, 2009 (referência a confirmar).
+- H. M. Côrtes, P. E. Santos, J. I. da Silva Filho. *Monitoring electrical systems data-network equipment by means
+  of fuzzy and paraconsistent annotated logic*. **ESWA** 187, 115865, 2022 (aplicação do Para-Fuzzy).
+- Formulação do Para-Fuzzy seguida: capítulo 5 do livro com o Prof. Paulo Santos
+  (`~/OVERLEAF/04 - LIVRO COM PROF. PAULO SANTOS/Capítulo_5___Livro__Aplicações_de_LPA2v_org/chapters/chapter_5.tex`).
 
 ## Material reaproveitado (copiado do repositório `~/artigo-lpa2v-para-extrator-capet`)
 
@@ -23,13 +45,52 @@ Novo artigo que une o Analisador Paraconsistente Cúbico com Filtro de Evidênci
 - `manuscrito/modelo/Modelo_Unisanta_SAT.docx`: modelo em branco nesse leiaute.
 - Regras conhecidas da revista: português ou inglês, título e resumo também em inglês, até 12 páginas, referências numeradas entre colchetes na ordem de citação, avaliação duplo-cega.
 
+## Como refazer
+
+Na raiz do repositório (Python 3, só a biblioteca padrão nos cálculos; as figuras usam `uv` com numpy, matplotlib e
+pymupdf, e a Figura 1, em TikZ, precisa do xelatex; o PDF sai do Word no Windows, pelo WSL):
+
+```
+python3 codigo/varredura.py                      # resultados/varredura.json (Tabela 2, propriedades)
+python3 codigo/estudo_caso.py                    # resultados/estudo_caso.json e serie.json (Tabelas 3 e 4, Figuras 4 e 5)
+uv run --no-project --with numpy --with matplotlib --with pymupdf python codigo/figuras.py   # [1 2 3 4 5]
+python3 codigo/gera_artigo.py                    # manuscrito/CAPet_ParaFuzzy_Unisanta.docx
+python3 codigo/word_pdf.py manuscrito/CAPet_ParaFuzzy_Unisanta.docx
+python3 codigo/gera_modelo.py                    # manuscrito/modelo/Modelo_Unisanta_SAT.docx
+```
+
+As figuras entram no .docx em SVG (texto convertido em caminhos) com o PNG de reserva: o Word 2016+ usa o SVG e o
+exporta como vetor no PDF; só com PNG ele reamostrava as figuras a 200 dpi e o texto delas saía borrado.
+Todo número do texto vem de `resultados/*.json`. Se o .docx for editado à mão, não rode `gera_artigo.py` por cima.
+O logotipo da revista no cabeçalho só entra na cópia local (`referencias/origem/unisanta/`, fora do git).
+
 ## Estrutura
 
-- `codigo/`: scripts que geram resultados, figuras e o manuscrito.
-- `manuscrito/`: docx/pdf do artigo, `figuras/` e `modelo/`.
-- `referencias/`: bibliografia; `origem/` guarda os PDFs de origem (fora do git).
-- `resultados/`: saídas numéricas (json/csv).
+```
+codigo/        cpaet.py (CAPet, sem alteração), para_fuzzy.py (bloco Para-Fuzzy com V_c e V_ct ajustáveis),
+               cpaet_pf.py (nó CAPet-PF); varredura.py e estudo_caso.py (resultados); figuras.py e
+               fig1_capet_pf.tex; docx_unisanta.py (formato da revista); gera_artigo.py, gera_modelo.py e
+               word_pdf.py (manuscrito e PDF)
+manuscrito/    CAPet_ParaFuzzy_Unisanta.docx/.pdf, figuras/ (fig1 a fig5 em PNG, PDF e SVG) e modelo/
+referencias/   origem/ guarda PDFs e o logotipo (fora do git)
+resultados/    varredura.json, estudo_caso.json, serie.json
+```
 
 ## Situação
 
 - 22/12/2026: repositório criado a pedido do autor ("nova pasta no WSL para artigo para UNISANTA de CAPET Para-Fuzzy").
+- 22/12/2026: primeira versão completa do manuscrito (9 páginas, 17 referências, 4 figuras, 4 tabelas).
+- 22/12/2026: versão melhorada (10 páginas, 5 figuras; Figura 1 redesenhada: painel do CAPet em cima e as
+  três etapas do Para-Fuzzy embaixo, com pictogramas das pertinências em duas alturas de corte, da tabela de regras
+  e da escala de Z; o para-analisador original aparece em cinza, fora do nó, com a seta "substituído por").
+  Figura 3 sem hachura (o Word desenha mal padrões vindos do SVG): a abstenção é um véu branco translúcido rotulado.
+  Referências: 21 (eram 17). Métrica medida em 10 artigos da revista de 2024–2026: mediana 13,5 referências,
+  artigos de pesquisa de 6 a 19, revisões 62 e 80; 20–22 é o alto da faixa para um artigo de pesquisa.
+  Série do estudo de caso refeita em sete trechos: normal,
+  subida, patamar a 90 °C, degrau a 96 °C (enche a memória, m_e_adj ≈ 0,7), desvio súbito de −6 °C no sensor B,
+  desvio crescente e sensor morto. O desvio súbito mostra o para-analisador do CAPet trocando de estado 3 amostras
+  após a falha, com a anotação parada, só pelo recuo de m_e_adj, enquanto Z se acomoda de forma contínua (Figura 5).
+  Acrescentados: Z_0 do Para-Fuzzy fixo como referência (coincide com Z quando m_e_adj = 0,5; difere com a memória
+  cheia: média 0,078 em 0,7 e 0,192 em 0,9 na malha), fração sem regra com o pé dos Q em V/2 (12,4/10,4/4,5 %),
+  COG áreas × singletons, custo por anotação (≈0,5 µs CAPet, ≈5,9 µs CAPet-PF em Python puro). Pendências: coautores
+  e afiliações, referência exata do Para-Fuzzy 2009, versão anônima para a avaliação duplo-cega.
