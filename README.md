@@ -79,6 +79,7 @@ codigo/        cpaet.py (CAPet, sem alteração), para_fuzzy.py (bloco Para-Fuzz
                fig1_capet_pf.tex; docx_unisanta.py (formato da revista); gera_artigo.py, gera_modelo.py e
                word_pdf.py (manuscrito e PDF)
 manuscrito/    CAPet_ParaFuzzy_Unisanta.docx/.pdf, figuras/ (fig1 a fig5 em PNG, PDF e SVG) e modelo/
+planos/        PLANO_Q1.md (diagnóstico, fases, checklist e plano de ação para o padrão Q1; fora do git)
 referencias/   origem/ guarda PDFs e o logotipo (fora do git)
 resultados/    varredura.json, estudo_caso.json, serie.json
 ```
@@ -101,7 +102,7 @@ resultados/    varredura.json, estudo_caso.json, serie.json
   cheia: média 0,078 em 0,7 e 0,192 em 0,9 na malha), fração sem regra com o pé dos Q em V/2 (12,4/10,4/4,5 %),
   COG áreas × singletons, custo por anotação (≈0,5 µs CAPet, ≈5,9 µs CAPet-PF em Python puro). Pendências: coautores
   e afiliações, referência exata do Para-Fuzzy 2009, versão anônima para a avaliação duplo-cega.
-- 22/12/2026: `PLANO_Q1.md` escrito (diagnóstico e plano em fases para levar o trabalho a padrão Q1) e as cinco
+- 22/12/2026: `planos/PLANO_Q1.md` escrito (diagnóstico e plano em fases para levar o trabalho a padrão Q1) e as cinco
   melhorias baratas da sua seção 4 aplicadas (12 páginas, no limite da revista; sem colunas vazias): (1) μ_ER
   reescalado, D_cr = 2μ_ER − 1, nas Figuras 4b e 5b e na Tabela 3, com parágrafo sobre o que Z acrescenta a ele
   (sentido da contradição e memória; a suavidade não é exclusiva de Z); (2) para-analisador com histerese de 3 e
@@ -125,3 +126,13 @@ resultados/    varredura.json, estudo_caso.json, serie.json
   níveis, bordas fechadas) em vez de pcolormesh rasterizado, que o Word reamostrava e borrava; linhas de nível de Z a
   meio caminho entre centros (os centros têm patamares exatos e dão curvas ruins); nomes dos oito estados não extremos
   no primeiro painel; barra de cor com os doze estados. SVG de 3,5 MB; docx 2,8 MB.
+- 23/12/2026: Figura 2 refeita de novo, a pedido, no estilo do grupo ("as figuras com as bolinhas e números", como
+  na dissertação e na Fig. 6 do ESWA 2023): grade 2×3 com cinco reticulados (m_e_adj = 0,5; 0,6; 0,7; 0,8; 0,9) e as
+  doze regiões numeradas em círculos na ordem do ciclo (1 ⊥, 2 Q⊥→F, …, 12 Q⊥→t; = índice de CICLO + 1), sexto
+  painel com a legenda número → estado → Z no centro; campo de cor de Z, linhas de nível e véu de abstenção
+  mantidos; vértices t/F/⊤/⊥ fora do losango. Círculos sem alfa (com alfa o Word rasterizava cada um). Para seguir
+  em 12 páginas sem vazios, os blocos de largura total mudaram de lugar: Figura 2 no fim da 4.1, Figura 3 e Tabela 2
+  logo após a descrição da série, Figura 5 no fim da 4.3.
+- 23/12/2026: `planos/PLANO_Q1.md` ganhou a seção 6 (plano de ação): estratégia Unisanta agora + versão estendida em inglês
+  para ESWA, tabela de revistas por faixa (Q1 a não indexadas), etapas E0–E8 com entregável e esforço (25–30 dias
+  úteis) e tabela de acompanhamento.

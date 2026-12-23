@@ -427,20 +427,13 @@ def monta():
     # ------------------------------------------------------------ 4. resultados
     A(secao("Resultados", 4))
     A(subsecao("4.1", "Varredura do reticulado"))
-    T("A Figura 2 mostra *Z* em todo o losango para *m*_{e_adj} = 0,5, 0,7 e 0,9, com as fronteiras do "
-      "para-analisador do CAPet sobrepostas e a região de abstenção clareada. Nas três, *Z* passa de −1/2 (F) "
+    T("A Figura 2 mostra *Z* em todo o losango para *m*_{e_adj} de 0,5 a 0,9, em passos de 0,1, com as "
+      "fronteiras do para-analisador do CAPet sobrepostas, as doze regiões numeradas na ordem do ciclo (1 = ⊥, "
+      "2 = Q⊥→F, …, 12 = Q⊥→t; painel f) e a região de abstenção clareada. Nas cinco, *Z* passa de −1/2 (F) "
       "a +1/2 (t) ao longo do eixo da certeza e tende a 0 (⊤) no alto, sem degraus nas fronteiras; a transição "
       "entre os lados F e t é mais rápida perto do centro, onde todas as ativações são pequenas, como mostram as "
       "linhas de nível, que se adensam ali e cruzam as fronteiras do para-analisador sem se quebrar. Com a memória "
       "cheia, a faixa fora da abstenção se estreita e *Z* nela depende quase só de *D*_{c}.")
-    d.largura_total_inicio()
-    d.figura(FIG / "fig3_mapa_z.png", 2,
-             "Valor único *Z* do CAPet-PF no reticulado para três alturas de corte. Linhas cheias: fronteiras do "
-             "para-analisador do CAPet (±*V*_{c} e ±*V*_{ct}); tracejadas: diagonais que separam as tendências; "
-             "região clareada: abstenção do nó (|*D*_{ct}| ≥ 1 − *m*_{e_adj}); linhas brancas: níveis de *Z* a meio "
-             "caminho entre centros de estados vizinhos (±1/12, ±1/4, ±5/12), que cruzam as fronteiras sem degrau. "
-             "No primeiro painel, os nomes dos oito estados não extremos.", largura_total=True, largura_cm=16.0)
-    d.largura_total_fim()
     n5, n9 = {q["nome"]: q for q in VA["notaveis"]["0.5"]}, {q["nome"]: q for q in VA["notaveis"]["0.9"]}
     T("Nos vértices t e F, os dois nós concordam e *Z* vale "
       f"±{f(n5['vértice t']['z'], 2)} com *m*_{{e_adj}} = 0,5 e ±{f(n9['vértice t']['z'], 2)} com 0,9, quando "
@@ -464,6 +457,17 @@ def monta():
       "cheia, o CAPet-PF exige mais certeza para aproximar *Z* de ±1/2 e lê uma contradição pequena como maior do "
       "que o Para-Fuzzy fixo lê, o mesmo deslocamento que o CAPet impõe ao seu para-analisador.")
 
+    # Figura 2 no fim da 4.1: o texto da subseção completa a página e a figura abre a seguinte sem vazio
+    d.largura_total_inicio()
+    d.figura(FIG / "fig3_mapa_z.png", 2,
+             "Reticulados do CAPet-PF para cinco alturas de corte (a–e), com as doze regiões do para-analisador "
+             "numeradas em círculos na ordem do ciclo e o campo de cor do valor único *Z*; o painel (f) liga cada "
+             "número ao estado e ao valor de *Z* no centro da região. Linhas cheias: fronteiras do para-analisador "
+             "do CAPet (±*V*_{c} e ±*V*_{ct}); tracejadas: diagonais que separam as tendências; região clareada: "
+             "abstenção do nó (|*D*_{ct}| ≥ 1 − *m*_{e_adj}); linhas brancas: níveis de *Z* a meio caminho entre "
+             "centros de estados vizinhos (±1/12, ±1/4, ±5/12), que cruzam as fronteiras sem degrau.",
+             largura_total=True, largura_cm=16.0)
+    d.largura_total_fim()
     A(subsecao("4.2", "Estudo de caso: dois sensores redundantes de temperatura"))
     T("Dois sensores medem a temperatura de um equipamento, e a proposição analisada é \u201ca temperatura está "
       f"alta\u201d. Cada leitura *T* vira um grau pela rampa linear de {pr['t_min']:.0f} °C (grau 0) a "
@@ -515,6 +519,20 @@ def monta():
             + tabela(linhas, [1300, 880, 900, 880, 980, 980, 980, 980, 980, 836], alinhamento="lccccccccc", tam=16)
             + p("CorpoSemRecuo", "", '<w:spacing w:after="0"/>'))
     nor = tr["normal"]
+    # Figura 3 e Tabela 2 logo após a descrição da série, onde são citadas pela primeira vez
+    d.largura_total_inicio()
+    d.figura(FIG / "fig4_serie.png", 3,
+             "Estudo de caso. (a) Leituras dos dois sensores e temperatura do processo; os trechos estão "
+             "nomeados no alto e as faixas cinza marcam as falhas do sensor B. (b) Estado do para-analisador do "
+             "CAPet, na posição que ocupa na escala cíclica de *Z* (eixo da direita), grau de evidência resultante "
+             "reescalado *D*_{cr} = 2μ_{ER} − 1, valor único *Z*_{0} do Para-Fuzzy com valores de controle fixos e "
+             "valor único *Z* do CAPet-PF. (c) Altura de corte "
+             "*m*_{e_adj}, comum aos dois nós, e amostras com abstenção.",
+             largura_total=True, largura_cm=16.0)
+    d.largura_total_fim()
+    d.largura_total_inicio()
+    A(caixa(tab3, LARG_TEXTO), p("CorpoSemRecuo", "", '<w:spacing w:after="0"/>'))
+    d.largura_total_fim()
     T(f"No trecho normal, a memória encheu-se de pares de qualidade perto de 0,85 e *m*_{{e_adj}} subiu a "
       f"{f(nor['m_aj_medio'], 2)} (Figura 3c); os dois nós deram F, com *Z* em {f(nor['z_medio'], 2)}. Na "
       f"subida, os pares têm qualidade entre 0,5 e 0,6, *m*_{{e_adj}} caiu a 0,5 e o para-analisador trocou de "
@@ -535,19 +553,6 @@ def monta():
       "alternância não move *Z*: o valor único lê a situação como verdadeira com contradição pequena de sinal "
       f"indefinido, sem oscilar. Como *m*_{{e_adj}} ficou em 0,5, *Z*_{{0}} e *Z* coincidiram (diferença média "
       f"{f(pat['dif_z_z0_media'])}): no patamar, o ganho sobre o CAPet vem todo da inferência fuzzy.")
-    d.largura_total_inicio()
-    d.figura(FIG / "fig4_serie.png", 3,
-             "Estudo de caso. (a) Leituras dos dois sensores e temperatura do processo; os trechos estão "
-             "nomeados no alto e as faixas cinza marcam as falhas do sensor B. (b) Estado do para-analisador do "
-             "CAPet, na posição que ocupa na escala cíclica de *Z* (eixo da direita), grau de evidência resultante "
-             "reescalado *D*_{cr} = 2μ_{ER} − 1, valor único *Z*_{0} do Para-Fuzzy com valores de controle fixos e "
-             "valor único *Z* do CAPet-PF. (c) Altura de corte "
-             "*m*_{e_adj}, comum aos dois nós, e amostras com abstenção.",
-             largura_total=True, largura_cm=16.0)
-    d.largura_total_fim()
-    d.largura_total_inicio()
-    A(caixa(tab3, LARG_TEXTO), p("CorpoSemRecuo", "", '<w:spacing w:after="0"/>'))
-    d.largura_total_fim()
     T(f"O degrau para {pr['t_degrau']:.0f} °C leva o grau a 0,9 e a qualidade dos pares a 0,8: a memória se enche "
       f"e *m*_{{e_adj}} sobe a {f(deg['m_aj_medio'], 2)} (Figura 3c). Os dois nós dão t sem trocas e *Z* fica em "
       f"{f(deg['z_medio'], 2)}, a {f(deg['dif_z_z0_media'])} de *Z*_{{0}}, porque *D*_{{c}} ≈ 0,8 supera *V*_{{c}} "
@@ -650,13 +655,6 @@ def monta():
       f"primeiro bin a partir do qual *T*_{{A}} − *T*_{{B}} > {rpr['limiar_deriva']:.0f} °C por uma hora, com "
       f"saturação às {rt['saturado_a']['instante_inicio'][11:]} de 21/03; um dia e meio com A saturado e B são; e a "
       "deriva de B a partir de 23/03. A Tabela 4 resume os trechos.")
-    d.largura_total_inicio()
-    d.figura(FIG / "fig6_real.png", 5,
-             f"Caso real: motes {rpr['mote_a']} (A) e {rpr['mote_b']} (B) do Intel Lab, medianas de 5 min. (a) Leituras; "
-             "as faixas cinza marcam a deriva e a saturação de A e a deriva de B. (b) Estado do para-analisador do CAPet "
-             "na escala de *Z*, *D*_{cr}, *Z*_{0} e *Z*. (c) Altura de corte *m*_{e_adj} e bins com abstenção.",
-             largura_total=True, largura_cm=16.0)
-    d.largura_total_fim()
     nomes_r = {"normal": "Normal", "aquecimento": "Aquecimento", "retorno": "Retorno", "deriva_a": "A com deriva",
                "saturado_a": "A saturado", "deriva_b": "B com deriva"}
     linhas = [["Trecho", "Bins", "Trocas\nCAPet", "Trocas\nhist. 3", "Passo\n*Z*_{PA}", "Passo\n*Z*", "Salto\nmáx. *Z*", "Absten-\nções"]]
@@ -698,6 +696,14 @@ def monta():
       "bins em todas, porque depende só de *D*_{ct} e de *m*_{e_adj}.")
 
     # ------------------------------------------------------------ 5. discussão
+    # Figura 5 no fim da 4.3: o texto da subseção completa a página e a figura abre a seguinte sem vazio
+    d.largura_total_inicio()
+    d.figura(FIG / "fig6_real.png", 5,
+             f"Caso real: motes {rpr['mote_a']} (A) e {rpr['mote_b']} (B) do Intel Lab, medianas de 5 min. (a) Leituras; "
+             "as faixas cinza marcam a deriva e a saturação de A e a deriva de B. (b) Estado do para-analisador do CAPet "
+             "na escala de *Z*, *D*_{cr}, *Z*_{0} e *Z*. (c) Altura de corte *m*_{e_adj} e bins com abstenção.",
+             largura_total=True, largura_cm=16.0)
+    d.largura_total_fim()
     A(secao("Discussão", 5))
     T("O CAPet-PF separa as duas decisões que o CAPet tomava com o mesmo limiar. A abstenção continua discreta e "
       "com o limiar *m*_{e_adj}: o nó ou devolve um grau ou se abstém, e esse comportamento, que é o que torna o "

@@ -33,3 +33,6 @@ referencias/origem/*
 
 # dados brutos baixados (Intel Lab, 34 MB): dados_intel.py baixa de novo
 dados/brutos/
+
+# planos de trabalho (só na cópia local)
+planos/
