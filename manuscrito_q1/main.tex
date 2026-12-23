@@ -1,0 +1,250 @@
+% Versão estendida (Q1) do artigo CAPet Para-Fuzzy. Compilar na pasta manuscrito_q1:
+%   latexmk -pdf main.tex
+% Todo número do texto vem de numeros.tex (gerado por codigo/numeros_tex.py); figuras de ../manuscrito/figuras.
+\documentclass[preprint,12pt]{elsarticle}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{figuras/}{../manuscrito/figuras/}}
+\input{numeros}
+
+\newcommand{\T}{\top}
+\newcommand{\B}{\bot}
+\newcommand{\Q}[2]{\mathrm{Q}#1{\to}#2}
+\newcommand{\RC}[1]{\mathrm{RC}#1}
+\newcommand{\Dc}{D_{c}}
+\newcommand{\Dct}{D_{ct}}
+\newcommand{\Zc}{Z_{c}}
+\newcommand{\Zct}{Z_{ct}}
+\newcommand{\Zcirc}{Z_{\mathrm{circ}}}
+\newcommand{\madj}{m_{e,\mathrm{adj}}}
+\newcommand{\Vc}{V_{c}}
+\newcommand{\Vct}{V_{ct}}
+\newcommand{\PA}{para-analyser}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{definition}{Definition}
+\newtheorem{property}{Property}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\emergencystretch=1.5em
+\journal{Expert Systems with Applications}
+
+\begin{document}
+\begin{frontmatter}
+\title{Cubic paraconsistent analysers with a Para-Fuzzy decision stage: continuous, contradiction-aware readout of redundant sensor evidence}
+% Autores e afiliações: a definir pelo autor (E0).
+\author[a]{Hyghor Miranda C\^ortes}
+\address[a]{Affiliation to be confirmed}
+
+\begin{abstract}
+% E7: resumo quantitativo (quatro frases: problema, método, resultado principal com números, dado real).
+To be written.
+\end{abstract}
+
+\begin{keyword}
+paraconsistent annotated logic \sep Para-Fuzzy \sep CAPet \sep sensor fault detection \sep redundant sensors \sep circular statistics
+\end{keyword}
+\end{frontmatter}
+
+\section{Introduction}\label{sec:intro}
+% E7. Contribuições numeradas (quatro): (1) o nó CAPet-PF e o lema de cobertura; (2) a saída bidimensional e a
+% prova da costura da escala linear; (3) protocolo Monte Carlo com cinco linhas de base e dois conjuntos reais;
+% (4) a rede de nós.
+To be written.
+
+\section{Related work}\label{sec:related}
+
+Three questions organise the literature that this work touches: how the evidence for and against a proposition is represented, whether the conflict between the two is measured as such, and how the decision is read out over time. We review it along those lines and summarise the comparison in Table~\ref{tab:related}.
+
+\paragraph{Detectors on a scalar signal and alarm management}
+The cheapest way to stop a discrete decision from oscillating around a threshold is to add a deadband (hysteresis) or an on/off delay timer; the alarm-management standard ISA-18.2 prescribes both against chattering and fleeting alarms \cite{isa2016}, and the expected detection delay they introduce has been quantified analytically \cite{adnan2011}. Chattering itself has a formal definition and an estimator \cite{naghoosi2011}, which is the basis for the ``state changes'' metric used here to penalise the discrete \PA. Change detectors on a scalar statistic, CUSUM \cite{page1954} and EWMA \cite{roberts1959}, are continuous, cheap and weight the recent past; both appear as baselines in Section~\ref{sec:setup}. None of these methods receives two sources of evidence or distinguishes the absence of information from a conflict.
+
+\paragraph{Analytical redundancy and data-driven sensor fault detection}
+Model-based fault detection and diagnosis generates residuals between measurements and a process model and evaluates them against thresholds \cite{frank1990,venkatasubramanian2003,isermann2006}. The residual is continuous and does measure an inconsistency, but a single scalar cannot tell a conflict between redundant sensors from a loss of information, and the approach needs a model of the process. In wireless sensor networks and IoT deployments, where models are rarely available, the canonical fault modes are outliers, stuck-at readings, noise, drift and calibration offsets \cite{ni2009,sharma2010,gaddam2020}; recent frameworks detect them by comparing a node with its spatial neighbours and training classifiers on the differences \cite{jan2021}. These are the three fault modes injected in the synthetic series of this paper (sudden offset, drift, dead sensor), and spatial redundancy between neighbouring motes is what the Intel Lab case exploits. A dedicated line of work applies PAL2v itself to sensor networks: a majority-voting scheme over neighbouring nodes that uses the paraconsistent lattice for fault tolerance in WSN \cite{alotaibi2025} is the closest precedent to the present problem, although it keeps the discrete readout of the \PA.
+
+\paragraph{Formalisms with two degrees of evidence}
+Mamdani-type inference \cite{mamdani1975} can take $\mu$ and $\lambda$ as two inputs, as the present authors did for network equipment \cite{eswa2022}, but contradiction has no status in the formalism and the membership functions are fixed. Type-2 fuzzy sets model uncertainty about the membership function itself, a second-order uncertainty rather than opposing evidence \cite{mendel2002}; interval type-2 inference has reduced false alarms in condition monitoring at the cost of type reduction \cite{rocha2020}. Intuitionistic fuzzy sets carry an independent membership and non-membership pair, but the constraint $\mu + \nu \le 1$ forbids exactly the contradiction that PAL2v measures; the hesitation $\pi = 1 - \mu - \nu$ quantifies missing information, not conflict \cite{atanassov1986,jia2020}. Neutrosophic sets lift that constraint and add an explicit indeterminacy component, so truth and falsity may exceed one together \cite{smarandache2006}; applications to fault diagnosis reduce the triple to a score by deneutrosophication \cite{gou2019}, a step analogous to the defuzzification of $Z$ here. Dempster--Shafer theory assigns mass to a hypothesis, to its negation and to the whole frame, which gives bilateral evidence, explicit ignorance and a conflict coefficient \cite{dempster1967,shafer1976}; when redundant sensors disagree, the combination rule is known to fail and the usual remedy is to discount the sources by their mutual divergence before combining \cite{xiao2019}, a role played in the CAPet by the evidence filter $\madj$. The relationships among these families are mapped in \cite{bustince2016}. At the level of formal logic, degree-preserving fuzzy logics can be paraconsistent and give rise to logics of formal inconsistency with a consistency operator \cite{ertola2015,coniglio2014}; these results give a conceptual footing to the phrase ``degree of contradiction'', but they are not monitoring algorithms, and the Para-Fuzzy method \cite{parafuzzy2009} is a composition of algorithms rather than a fuzzy paraconsistent logic in that sense.
+
+\paragraph{Paraconsistent annotated logic in applications}
+Beyond the group of the present authors, PAL2v and its \PA{} \cite{jilsa2012} have been used in a paraconsistent decision method with its own rule set \cite{carvalho2018}, in emergy accounting with a three-valued annotation \cite{bonilla2019}, in faulted-phase selection for transmission-line protection \cite{araujo2027}, as a robustness layer in random forests for biosignal classification \cite{favieiro2025}, and in WSN fault tolerance \cite{alotaibi2025}. In all of them the lattice is read out as a discrete state. The CAPet \cite{cortes2023} added an evidence filter and a temporal analysis so that the thresholds of the \PA{} follow the quality of the evidence, but it too keeps the discrete readout; the single value $Z$ of the Para-Fuzzy method \cite{parafuzzy2009} is continuous but uses fixed control values. The CAPet-PF is, to our knowledge, the first node with bilateral evidence, an explicit contradiction measure, continuous readout, adaptation to the quality of the evidence over time and explicit abstention at once (Table~\ref{tab:related}).
+
+\paragraph{Data and tools}
+The Intel Berkeley Research Lab deployment \cite{intel2004,deshpande2004} is the standard public trace with real sensor faults; stuck-at and drift faults in it were catalogued in \cite{sharma2010}. The two-dimensional readout of Section~\ref{sec:2d} uses the mean resultant vector of directional statistics \cite{mardia2000}.
+
+\begin{table}[t]
+  \centering
+  \caption{Families of methods against the five requirements of the problem. Y: yes; P: partial; N: no. Bilat.: independent degrees of evidence for and against; Contr.: conflict measured as a quantity of its own; Contin.: continuous output; Adapt.: thresholds or weights follow the quality of the evidence over time; Abst.: an explicit indeterminate or inconsistent outcome; Cost: computational cost per decision.}
+  \label{tab:related}
+  \scriptsize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{@{}p{3.9cm}cccccp{1.5cm}p{2.3cm}@{}}
+    \toprule
+    Family & Bilat. & Contr. & Contin. & Adapt. & Abst. & Cost & References \\
+    \midrule
+    Deadband / delay timer on a threshold & N & N & N & N & N & very low & \cite{adnan2011,isa2016} \\
+    CUSUM, EWMA & N & N & Y & P & N & very low & \cite{page1954,roberts1959} \\
+    Analytical redundancy (model-based FDD) & N & P & Y & P & N & medium & \cite{frank1990,venkatasubramanian2003} \\
+    Data-driven WSN/IoT fault detection & P & N & varies & P & N & low--high & \cite{ni2009,sharma2010,jan2021} \\
+    Mamdani type-1 inference & P & N & Y & N & N & low & \cite{mamdani1975,eswa2022} \\
+    Interval type-2 fuzzy & P & N & Y & P & N & medium & \cite{mendel2002,rocha2020} \\
+    Intuitionistic fuzzy sets & Y & N & Y & N & P & low & \cite{atanassov1986,jia2020} \\
+    Neutrosophic sets & Y & Y & Y & N & Y & low--medium & \cite{smarandache2006,gou2019} \\
+    Dempster--Shafer & Y & Y & Y & P & Y & medium--high & \cite{dempster1967,shafer1976,xiao2019} \\
+    Fuzzy paraconsistent logics (LFI) & Y & Y & Y & N & P & n/a & \cite{ertola2015,coniglio2014} \\
+    PAL2v \PA{} (12 states) & Y & Y & N & N & Y & low & \cite{jilsa2012,alotaibi2025} \\
+    Para-Fuzzy (fixed control values) & Y & Y & Y & N & N & low & \cite{parafuzzy2009,eswa2022} \\
+    CAPet & Y & Y & N & Y & Y & low & \cite{cortes2023} \\
+    \textbf{CAPet-PF (this paper)} & Y & Y & Y & Y & Y & low & \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Background}\label{sec:background}
+\subsection{Paraconsistent annotated logic with two-valued annotation}
+To be written (translated from the Unisanta version).
+\subsection{The CAPet node}
+To be written.
+\subsection{The Para-Fuzzy block}
+To be written.
+
+\section{The CAPet-PF node}\label{sec:method}
+\subsection{Replacing the \PA}
+To be written.
+\subsection{Coverage lemma and the foot of the Q terms}
+To be written.
+\subsection{Properties of the single value $Z$}
+To be written (Properties 1 to 4 of the Unisanta version, with proofs).
+
+\subsection{A two-dimensional readout: the cyclic scale as an angle on the lattice}\label{sec:2d}
+
+The output scale of the Para-Fuzzy block places the twelve logical states at the centres $Z_k = -1 + k/6$, $k = 0, \dots, 12$, in the cyclic order
+\begin{multline}
+  \B,\ \Q{\B}{F},\ \Q{F}{\B},\ F,\ \Q{F}{\T},\ \Q{\T}{F},\ \T,\\
+  \Q{\T}{t},\ \Q{t}{\T},\ t,\ \Q{t}{\B},\ \Q{\B}{t},\ \B,
+  \label{eq:ciclo}
+\end{multline}
+so that $\B$ occupies both ends \cite{parafuzzy2009}. This order is the perimeter of the lattice traversed once: with
+\begin{equation}
+  \varphi_k = \tfrac{\pi}{2} - \pi Z_k ,
+  \label{eq:angulo}
+\end{equation}
+the state $t$ sits at $\varphi = 0$, $\T$ at $\pi/2$, $F$ at $\pi$ and $\B$ at $-\pi/2$, which are the directions of the four vertices of the lattice $|\Dc| + |\Dct| \le 1$, and adjacent states are $\pi/6$ apart (Fig.~\ref{fig:2d}f). The two ends of the scale, $Z = \pm 1$, are the same angle. The single value $Z$ is therefore an angular coordinate, and the centre-of-gravity defuzzification of Section~\ref{sec:method} is a linear average of angles. Linear averages of angles have a well-known defect: opposite directions cancel. In the Para-Fuzzy scale this defect is confined to the lower half of the lattice, because $\T$, the state at the centre of the scale, is the one whose neighbours never cancel, whereas $\B$, the state split between the two ends, is the one whose neighbours always do.
+
+\begin{proposition}[Seam of the linear scale]\label{prop:costura}
+Let the block have any control values $\Vc, \Vct \in (0, 1)$ and let $(0, \Dct)$ be an annotation outside the abstention region with $\Dct \ne 0$. Then $Z(0, \Dct) = 0 = Z_{\T}$. In particular, for every $\Dct < 0$ the single value reads as $\T$ although the active states are $\Q{\B}{F}$ and $\Q{\B}{t}$ (or $\B$), whose angles are $-\pi/2 \pm \pi/6$ (or $-\pi/2$).
+\end{proposition}
+\begin{proof}
+By Property~2 (antisymmetry), $Z(-\Dc, \Dct) = -Z(\Dc, \Dct)$ for every annotation, and by Property~3, $Z$ is continuous in $\Dc$ away from the origin. Letting $\Dc \to 0$ on both sides gives $Z(0, \Dct) = -Z(0, \Dct)$, hence $Z(0, \Dct) = 0$. For $\Dct < 0$ the membership of $\Dc = 0$ is split equally between $\RC{t}$ and $\RC{F}$ and vanishes for $t$, $\mathrm{Q}t$, $\mathrm{Q}F$ and $F$, so the rules that fire are $\mathrm{Q}\B \times \RC{t} \to \Q{\B}{t}$ and $\mathrm{Q}\B \times \RC{F} \to \Q{\B}{F}$ (and $\B \times \RC{\cdot} \to \B$ when $|\Dct| > \Vct$), with equal weights; their centres $\pm 5/6$ (and $\B$ at $Z_{\B} = \operatorname{sign}(\Dc) = 0$) average to zero.
+\end{proof}
+
+Proposition~\ref{prop:costura} shows that the seam is not a numerical accident but a consequence of two properties one wants $Z$ to have. Its extent is not negligible: on a fine grid ($0.01$ step) outside the abstention region, the fraction of points of the lower half ($\Dct < 0$) whose $Z$ lies more than half a state ($1/12$) away from the angle of the resultant defined below is \nDeslocInfCinco{} for $\madj = 0.5$, \nDeslocInfSete{} for $0.7$ and \nDeslocInfNove{} for $0.9$ (more than a whole state in \nDeslocInfUmCinco, \nDeslocInfUmSete{} and \nDeslocInfUmNove{} of the points), and the mean cyclic distance from $Z$ to the state of the \PA{} is \nDistPAZInfCinco, \nDistPAZInfSete{} and \nDistPAZInfNove, against \nDistPAZSupCinco, \nDistPAZSupSete{} and \nDistPAZSupNove{} in the upper half. Along $\Dc = 0$ the linear value is exactly zero (Fig.~\ref{fig:2d}a), and a trajectory that crosses $\Dc = 0$ at $\Dct = -0.3$ takes $Z$ from $-\nTravZExtremo$ (near $F$) through $0$ ($\T$) to $+\nTravZExtremo$ (near $t$), the short way through the interior of the scale instead of around the cycle through $\B$ (Fig.~\ref{fig:2d}d).
+
+The remedy is the standard one for angular data \cite{mardia2000}: average unit vectors instead of angles.
+
+\begin{definition}[Two-dimensional readout]\label{def:2d}
+Let $a_k$ be the activation of state $k$ and $w_k = a_k (2 - a_k)$ the weight used by the centre-of-gravity defuzzification (or $w_k = a_k$ with singletons). The two-dimensional readout of the block is
+\begin{gather}
+  (\Zc, \Zct) = \frac{\sum_k w_k \,(\cos \varphi_k, \sin \varphi_k)}{\sum_k w_k},
+  \qquad
+  R = \sqrt{\Zc^2 + \Zct^2},
+  \label{eq:2d}\\
+  \Zcirc = \tfrac12 - \tfrac{1}{\pi}\operatorname{atan2}(\Zct, \Zc),
+  \label{eq:zcirc}
+\end{gather}
+with $\Zcirc$ brought to $(-1, 1]$ by subtracting $2$ when it exceeds $1$; when no rule fires, $(\Zc, \Zct, R) = (0, 0, 0)$.
+\end{definition}
+
+$\Zc$ and $\Zct$ are the components of the readout along the certainty and contradiction axes of the lattice; $R \in [0, 1]$ is the mean resultant length and $1 - R$ the circular variance of the active states; $\Zcirc$ is the circular counterpart of $Z$. The pair $(\Zc, \Zct)$ carries the same information as the polar pair $(\Zcirc, R)$.
+
+\begin{proposition}[Properties of the two-dimensional readout]\label{prop:2d}
+For every control values $\Vc, \Vct \in (0, 1)$:
+\begin{enumerate}
+  \item\label{it:consist} (consistency) if all firing rules conclude in the same state $k$, then $(\Zc, \Zct) = (\cos \varphi_k, \sin \varphi_k)$, $R = 1$ and $\Zcirc = Z_k = Z$; conversely $R = 1$ only in that case;
+  \item\label{it:sim} (two symmetries) $\Zc$ is odd in $\Dc$ and even in $\Dct$; $\Zct$ is even in $\Dc$ and odd in $\Dct$; hence $\Zc(0, \Dct) = 0$ while $\Zct(0, \Dct)$ keeps the sign of $\Dct$;
+  \item\label{it:cont} (continuity) $(\Zc, \Zct)$ is continuous wherever $Z$ is, and $\Zcirc$ is continuous wherever, in addition, $R > 0$ and the resultant does not point at $\B$;
+  \item\label{it:sup} (agreement with $Z$ on the upper half) if the active states all lie on an arc of the cycle that does not contain $\B$ and is symmetric about the resultant, then $\Zcirc = Z$; on the grid above, $|Z - \Zcirc| \le 1/12$ for \SI{100}{\percent} of the points with $\Dct > 0$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(\ref{it:consist}) With one state the weighted mean is the unit vector of that state; conversely the disc is strictly convex, so a convex combination of distinct points of the unit circle has norm $< 1$. (\ref{it:sim}) The membership functions of the certainty axis satisfy $\mu_{t}(-\Dc) = \mu_{F}(\Dc)$, $\mu_{\mathrm{Q}t}(-\Dc) = \mu_{\mathrm{Q}F}(\Dc)$, $\mu_{\RC{t}}(-\Dc) = \mu_{\RC{F}}(\Dc)$, and the rule table is invariant under the simultaneous exchange $t \leftrightarrow F$ in antecedents and consequents, which maps the state at $\varphi_k$ to the state at $\pi - \varphi_k$; cosine changes sign under this map and sine does not. The same argument with $\T \leftrightarrow \B$ maps $\varphi_k$ to $-\varphi_k$. (\ref{it:cont}) The weights are continuous functions of the memberships and the denominator is bounded away from zero wherever some rule fires with positive activation; $\operatorname{atan2}$ is continuous away from the origin and from the negative $\Zct$ semi-axis, where the wrap of $\Zcirc$ is placed. (\ref{it:sup}) Under the hypothesis the weighted mean of angles and the angle of the weighted mean of unit vectors coincide, because the configuration is symmetric about the resultant and contains no wrap.
+\end{proof}
+
+The symmetries in item~\ref{it:sim} are the point: the linear scale has one symmetry (Property~2) and it forces $Z = 0$ on the whole axis $\Dc = 0$, including the half where $0$ means $\T$; the vector readout has two, and they place the readout of $(0, \Dct)$ on the contradiction axis with the correct sign. The measured deviations from the four symmetries on the grid are below $10^{-15}$. The numerical Lipschitz constant of $(\Zc, \Zct)$ (Euclidean norm, grid step $0.01$, away from the origin and from the abstention region) is \nLipVetorCinco, \nLipVetorSete{} and \nLipVetorNove{} for $\madj = 0.5$, $0.7$ and $0.9$, against \nLipZCinco, \nLipZSete{} and \nLipZNove{} for $Z$: the vector is about twice as sensitive, as expected from a circle whose circumference ($2\pi$) is $\pi$ times the length of the scale ($2$) with the twelve states at the same angular spacing.
+
+\paragraph{Effect on the case studies}
+In the synthetic series of Section~\ref{sec:setup}, the faulty sensor reads low and is the unfavourable one, so the contradiction is positive and the trajectory stays in the upper half, where Proposition~\ref{prop:2d}(\ref{it:sup}) applies: the fraction of samples with $|Z - \Zcirc| > 1/12$ is \nMCDeslSintSubito{} in the sudden stretch, \nMCDeslSintDeriva{} in the drift and \nMCDeslSintMorto{} with the sensor dead (\nMCExec{} Monte Carlo runs; the only non-zero value is \nMCDeslSintSubida{} in the rise, where the annotation crosses the origin and few rules fire). The mirrored series, in which the same faulty sensor is the favourable one and the contradiction is negative, is where the seam bites: in the dead-sensor stretch the \PA{} reads $\B$, $\Zct = \nMCZctEspMorto$ and $R = \nMCREspMorto$, but the linear $Z$ reads $\nZEspMorto$, between $F$ and $\Q{F}{\B}$, in \nMCDeslEspMorto{} of the samples (Fig.~\ref{fig:2d}e, f). Table~\ref{tab:2d} gives the readout by stretch for the two orientations. In the Intel Lab series (Section~\ref{sec:real}) the drifting mote is the favourable one and the contradiction is again positive; the seam appears only in \nDeslIntelNormal{} of the samples of the normal stretch, when the two motes disagree slightly in the other direction.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{fig7_saida_2d.pdf}
+  \caption{Two-dimensional readout. (a) Linear $Z$ and (b) $\Zct$ on the lattice for $\madj = 0.5$; (c) mean resultant length $R$; (d) crossing of $\Dc = 0$ at $\Dct = -0.3$: $Z$ goes through $0$ ($\T$) while $\Zct$ stays near $-0.8$ and $\Zcirc$ wraps through $\B$; (e) the mirrored synthetic series (negative contradiction): state of the \PA{} on the $Z$ scale, linear $Z$, $\Zcirc$ and $\Zct$; (f) trajectory of $(\Zc, \Zct)$ in (e) over the circle of the twelve states. The shaded triangles in (a) to (c) are the abstention region of the CAPet.}
+  \label{fig:2d}
+\end{figure}
+
+\begin{table}[t]
+  \centering
+  \caption{Two-dimensional readout by stretch of the synthetic series, mean over \nMCExec{} Monte Carlo runs (standard deviation in parentheses). ``Displaced'': fraction of samples with $|Z - \Zcirc| > 1/12$ on the cyclic scale. The mirrored series ($\Dct < 0$) has $\Zct$ of opposite sign and the same $R$, by Proposition~\ref{prop:2d}(\ref{it:sim}).}
+  \label{tab:2d}
+  \footnotesize
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabular}{lcccc}
+    \toprule
+    & & & \multicolumn{2}{c}{Displaced} \\
+    \cmidrule{4-5}
+    Stretch & $\Zct$ ($\Dct > 0$) & $R$ & $\Dct > 0$ & $\Dct < 0$ (mirrored) \\
+    \midrule
+    Normal  & \nMCZctEspNormal{} (\nMCZctDpEspNormal)   & \nMCRSintNormal{} (\nMCRDpSintNormal)   & \nMCDeslSintNormal{} (\nMCDeslDpSintNormal)   & \nMCDeslEspNormal{} (\nMCDeslDpEspNormal) \\
+    Rise    & \nMCZctEspSubida{} (\nMCZctDpEspSubida)   & \nMCRSintSubida{} (\nMCRDpSintSubida)   & \nMCDeslSintSubida{} (\nMCDeslDpSintSubida)   & \nMCDeslEspSubida{} (\nMCDeslDpEspSubida) \\
+    Plateau & \nMCZctEspPatamar{} (\nMCZctDpEspPatamar) & \nMCRSintPatamar{} (\nMCRDpSintPatamar) & \nMCDeslSintPatamar{} (\nMCDeslDpSintPatamar) & \nMCDeslEspPatamar{} (\nMCDeslDpEspPatamar) \\
+    Step    & \nMCZctEspDegrau{} (\nMCZctDpEspDegrau)   & \nMCRSintDegrau{} (\nMCRDpSintDegrau)   & \nMCDeslSintDegrau{} (\nMCDeslDpSintDegrau)   & \nMCDeslEspDegrau{} (\nMCDeslDpEspDegrau) \\
+    Sudden  & \nMCZctEspSubito{} (\nMCZctDpEspSubito)   & \nMCRSintSubito{} (\nMCRDpSintSubito)   & \nMCDeslSintSubito{} (\nMCDeslDpSintSubito)   & \nMCDeslEspSubito{} (\nMCDeslDpEspSubito) \\
+    Drift   & \nMCZctEspDeriva{} (\nMCZctDpEspDeriva)   & \nMCRSintDeriva{} (\nMCRDpSintDeriva)   & \nMCDeslSintDeriva{} (\nMCDeslDpSintDeriva)   & \nMCDeslEspDeriva{} (\nMCDeslDpEspDeriva) \\
+    Dead    & \nMCZctEspMorto{} (\nMCZctDpEspMorto)     & \nMCRSintMorto{} (\nMCRDpSintMorto)     & \nMCDeslSintMorto{} (\nMCDeslDpSintMorto)     & \nMCDeslEspMorto{} (\nMCDeslDpEspMorto) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{remark}
+Nothing in Definition~\ref{def:2d} depends on the control values being adaptive: the seam and its remedy apply to the original Para-Fuzzy block with $\Vc = \Vct = 1/2$. The single value $Z$ remains useful as a one-number summary on the upper half of the lattice and for comparison with the literature; the pair $(\Zc, \Zct)$, or $(\Zcirc, R)$, should be preferred whenever the contradiction can be negative.
+\end{remark}
+
+\section{Experimental setup}\label{sec:setup}
+% E5/E7: série sintética, linhas de base (PA, PA com histerese, D_cr, EWMA, CUSUM, PF fixo), métricas, Monte Carlo.
+To be written.
+
+\section{Results}\label{sec:results}
+\subsection{Synthetic series}
+To be written.
+\subsection{Real data: Intel Lab motes}\label{sec:real}
+To be written.
+\subsection{Second real case}
+% E3.
+To be written.
+\subsection{Network of nodes}
+% E4.
+To be written.
+
+\section{Discussion}\label{sec:discussion}
+\subsection{Limitations and threats to validity}
+To be written.
+
+\section{Conclusion}\label{sec:conclusion}
+To be written.
+
+\section*{Code and data availability}
+To be written (E6: repository and Zenodo DOI).
+
+\section*{Declaration of generative AI in the writing process}
+To be written.
+
+\bibliographystyle{elsarticle-num}
+\bibliography{referencias,relacionados/relacionados}
+\end{document}

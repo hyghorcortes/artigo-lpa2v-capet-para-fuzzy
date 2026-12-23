@@ -80,6 +80,8 @@ codigo/        cpaet.py (CAPet, sem alteração), para_fuzzy.py (bloco Para-Fuzz
                word_pdf.py (manuscrito e PDF)
 manuscrito/    CAPet_ParaFuzzy_Unisanta.docx/.pdf, figuras/ (fig1 a fig5 em PNG, PDF e SVG) e modelo/
 planos/        PLANO_Q1.md (diagnóstico, fases, checklist e plano de ação para o padrão Q1; fora do git)
+manuscrito_q1/ versão estendida em inglês (LaTeX elsarticle): main.tex, numeros.tex (gerado), referencias.bib,
+               relacionados/ (bibliografia dos trabalhos relacionados); compilar com `latexmk -pdf main.tex`
 referencias/   origem/ guarda PDFs e o logotipo (fora do git)
 resultados/    varredura.json, estudo_caso.json, serie.json
 ```
@@ -142,3 +144,10 @@ resultados/    varredura.json, estudo_caso.json, serie.json
 - 23/12/2026: `planos/PLANO_Q1.md` ganhou a seção 6 (plano de ação): estratégia Unisanta agora + versão estendida em inglês
   para ESWA, tabela de revistas por faixa (Q1 a não indexadas), etapas E0–E8 com entregável e esforço (25–30 dias
   úteis) e tabela de acompanhamento.
+- 23/12/2026: plano de ação, etapa E2 (saída bidimensional). Achado: a escala linear de Z tem uma costura no lado
+  de ⊥ (Z(0, D_ct) = 0 por P2 + P3; 30–44 % da metade inferior deslocada em mais de meio estado); a saída
+  (Z_c, Z_ct) é a média vetorial dos estados no círculo que passa por t, ⊤, F e ⊥, com R (acordo) e Z_circ.
+  Novos: `codigo/saida_2d.py`, `resultados/saida_2d.json`, `serie_espelhada.json`, Figura 7, `manuscrito_q1/`
+  (esqueleto elsarticle com a seção 4.4 escrita), `codigo/numeros_tex.py`. `para_fuzzy()` devolve também zc, zct,
+  r e z_circ (as saídas antigas não mudam). Etapa E1: 30 referências novas com DOI (`manuscrito_q1/relacionados/`)
+  e seção "Related work" com tabela comparativa em `main.tex` (14 páginas compiladas, 37 referências citadas).

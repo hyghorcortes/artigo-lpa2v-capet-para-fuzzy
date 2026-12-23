@@ -36,3 +36,4 @@ dados/brutos/
 
 # planos de trabalho (só na cópia local)
 planos/
+*.spl

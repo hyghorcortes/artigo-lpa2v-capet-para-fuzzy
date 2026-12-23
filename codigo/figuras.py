@@ -8,6 +8,9 @@ Grava em manuscrito/figuras/ cada figura em PNG (600 dpi, reserva), PDF (vetoria
   fig3_mapa_z       valor único Z no reticulado para três alturas de corte, com as regiões do para-analisador
   fig4_serie        série do estudo de caso
   fig5_subito       ampliação do desvio súbito: a anotação parada e a memória em movimento
+  fig6_real         caso real (Intel Lab)
+  fig7_saida_2d     saída bidimensional (Z_c, Z_ct): mapas de Z_ct e R, a costura de Z em D_c = 0 e a série
+                    espelhada (contradição negativa), em que Z passa longe de ⊥ e o vetor não
 """
 import json
 import sys
@@ -22,9 +25,17 @@ from matplotlib.colors import LinearSegmentedColormap  # noqa: E402
 
 RAIZ = Path(__file__).resolve().parent.parent
 FIG = RAIZ / "manuscrito" / "figuras"
+EN = "en" in sys.argv[1:]                     # versão em inglês (manuscrito_q1/figuras/), por enquanto só a fig7
+if EN:
+    FIG = RAIZ / "manuscrito_q1" / "figuras"
+
+
+def _t(pt, en):
+    """Texto em português ou inglês, conforme a opção `en` da linha de comando."""
+    return en if EN else pt
 CM = 1 / 2.54
 sys.path.insert(0, str(RAIZ / "codigo"))
-from para_fuzzy import CICLO, funcoes, para_fuzzy   # noqa: E402
+from para_fuzzy import ANGULO, CICLO, ESTADOS, funcoes, para_fuzzy   # noqa: E402
 from cpaet import estado as estado_pa               # noqa: E402
 
 for f in ("times.ttf", "timesbd.ttf", "timesi.ttf", "timesbi.ttf"):
@@ -40,8 +51,8 @@ plt.rcParams.update({
 # paleta categórica validada (espaços 1 a 3), cinza neutro e par divergente azul-vermelho com meio cinza
 AZUL, LARANJA, AQUA, CINZA, TEXTO = "#257de0", "#f47230", "#00b894", "#8a8a8a", "#191919"
 DIVERGE = LinearSegmentedColormap.from_list("zdiv", ["#0f4a96", "#6aabf1", "#efefef", "#f09a9a", "#a51d1d"])
-VIRG = matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:.2f}".rstrip("0").rstrip(".").replace(".", ",")
-                                       .replace("-", "−"))
+VIRG = matplotlib.ticker.FuncFormatter(lambda v, _: (f"{v:.2f}".rstrip("0").rstrip(".") if EN else
+                                                     f"{v:.2f}".rstrip("0").rstrip(".").replace(".", ",")).replace("-", "−"))
 
 
 def salva(fig, nome):
@@ -377,8 +388,151 @@ def fig6():
     salva(fig, "fig6_real")
 
 
+SEQ = LinearSegmentedColormap.from_list("rseq", ["#eef3fa", "#9cc3f1", "#257de0", "#0f3b73"])
+
+
+def _losango(ax, m, rotulos=True):
+    """Contorno do reticulado, abstenção do CAPet e fronteiras do para-analisador, sem números."""
+    vc, vct = m, 1 - m
+    for sy in (-1, 1):
+        ax.fill([-(1 - vct), 1 - vct, 0], [sy * vct, sy * vct, sy * 1.0], color="white", alpha=0.55, lw=0, zorder=2)
+    k = dict(color=TEXTO, lw=0.55, zorder=3)
+    for x in (-vc, vc):
+        ax.plot([x, x], [-(1 - abs(x)), 1 - abs(x)], **k)
+    for y in (-vct, vct):
+        ax.plot([-(1 - abs(y)), 1 - abs(y)], [y, y], **k)
+    ax.plot([-1, 0, 1, 0, -1], [0, 1, 0, -1, 0], color=TEXTO, lw=0.8, zorder=3)
+    ax.set_aspect("equal")
+    ax.set_xlim(-1.16, 1.16)
+    ax.set_ylim(-1.16, 1.16)
+    ax.set_xticks([-1, -0.5, 0, 0.5, 1])
+    ax.set_yticks([-1, -0.5, 0, 0.5, 1])
+    ax.xaxis.set_major_formatter(VIRG)
+    ax.yaxis.set_major_formatter(VIRG)
+    ax.tick_params(axis="x", length=2.5, pad=2)
+    ax.tick_params(axis="y", length=0, pad=3)
+    for sp in ("left", "bottom"):
+        ax.spines[sp].set_visible(False)
+    if rotulos:
+        for s_, x, y in (("t", 1.085, 0.0), ("F", -1.085, 0.0), ("⊤", 0.0, 1.075), ("⊥", 0.0, -1.085)):
+            ax.text(x, y, s_, ha="center", va="center", fontsize=7.5, color=TEXTO, zorder=5, weight="bold")
+
+
+def _campo(m, chave, passo=0.01):
+    xs = np.arange(-1 + passo / 2, 1, passo)
+    X, Y = np.meshgrid(xs, xs)
+    V = np.full_like(X, np.nan)
+    for i in range(X.shape[0]):
+        for j in range(X.shape[1]):
+            a, b = float(X[i, j]), float(Y[i, j])
+            if abs(a) + abs(b) <= 1.0:
+                V[i, j] = para_fuzzy(a, b, m, 1 - m)[chave]
+    return X, Y, V
+
+
+def fig7():
+    """Saída bidimensional. (a) Z linear e (b) Z_ct no reticulado (m_e_adj = 0,5), (c) R; (d) a travessia de
+    D_c = 0 em D_ct = −0,3; (e) série espelhada (sensor com desvio é o favorável: contradição negativa), Z linear
+    e Z circular com o estado do para-analisador; (f) trajetória de (Z_c, Z_ct) nessa série."""
+    m = 0.5
+    s = json.loads((RAIZ / "resultados" / "serie_espelhada.json").read_text(encoding="utf-8"))
+    r2 = json.loads((RAIZ / "resultados" / "saida_2d.json").read_text(encoding="utf-8"))
+    fig, axs2 = plt.subplots(2, 3, figsize=(17.0 * CM, 11.6 * CM), gridspec_kw={"wspace": 0.32, "hspace": 0.42})
+    axs = list(axs2.flat)
+    # (a), (b), (c): campos
+    for ax, chave, cmap, vmin, vmax, rot, titulo in (
+            (axs[0], "z", DIVERGE, -1, 1, "a", _t("$Z$ (escala linear)", "$Z$ (linear scale)")),
+            (axs[1], "zct", DIVERGE, -1, 1, "b", _t("$Z_{ct}$ (componente da contradição)", "$Z_{ct}$ (contradiction component)")),
+            (axs[2], "r", SEQ, 0.5, 1, "c", _t("$R$ (acordo entre os estados ativos)", "$R$ (agreement of the active states)"))):
+        X, Y, V = _campo(m, chave)
+        cf = ax.contourf(X, Y, V, levels=np.linspace(vmin, vmax, 41), cmap=cmap, vmin=vmin, vmax=vmax, zorder=1)
+        for c in cf.collections if hasattr(cf, "collections") else []:
+            c.set_edgecolor("face")
+        _losango(ax, m)
+        ax.set_title(f"({rot}) {titulo}", pad=3, fontsize=7.5)
+        cb = fig.colorbar(cf, ax=ax, fraction=0.045, pad=0.02, ticks=np.linspace(vmin, vmax, 5 if chave != "r" else 3))
+        cb.ax.tick_params(labelsize=6, length=2)
+        cb.ax.yaxis.set_major_formatter(VIRG)
+        cb.outline.set_linewidth(0.5)
+        if chave == "z":
+            ax.annotate(_t("$Z = 0$ ($\\top$)\nem $D_c = 0$", "$Z = 0$ ($\\top$)\non $D_c = 0$"), xy=(0.0, -0.55), xytext=(0.5, -0.78), fontsize=5.8, color=TEXTO,
+                        ha="left", arrowprops=dict(arrowstyle="-", lw=0.5, color=TEXTO), zorder=6)
+    axs[0].set_ylabel("$D_{ct}$", labelpad=1)
+    for ax in axs[:3]:
+        ax.set_xlabel("$D_c$", labelpad=1)
+    # (d) travessia de D_c = 0 em D_ct = −0,3
+    ax = axs[3]
+    tr = r2["costura"]["travessia_dct_m03"]
+    x = [q["dc"] for q in tr]
+    ax.axhline(0, color="#dddddd", lw=0.5)
+    ax.plot(x, [q["z"] for q in tr], color=CINZA, lw=1.1, ls=(0, (4, 2)), label=_t("$Z$ (linear)", "$Z$ (linear)"))
+    ax.plot(x, [q["z_circ"] for q in tr], color=AZUL, lw=1.1, label="$Z_{circ}$")
+    ax.plot(x, [q["zct"] for q in tr], color=LARANJA, lw=1.1, label="$Z_{ct}$")
+    ax.plot(x, [q["zc"] for q in tr], color=AQUA, lw=1.1, ls=(0, (1, 1.2)), label="$Z_c$")
+    ax.set_xlabel(_t("$D_c$ (com $D_{ct} = -0{,}3$)", "$D_c$ (with $D_{ct} = -0.3$)"), labelpad=1)
+    ax.set_ylim(-1.08, 1.08)
+    ax.set_yticks([-1, -0.5, 0, 0.5, 1])
+    ax.xaxis.set_major_formatter(VIRG)
+    ax.yaxis.set_major_formatter(VIRG)
+    ax.tick_params(length=2.5, pad=2)
+    ax.legend(loc="lower right", bbox_to_anchor=(1.0, 0.17), frameon=False, fontsize=6, ncol=1, handlelength=2.0, borderaxespad=0.2, labelspacing=0.25)
+    ax.set_title(_t("(d) travessia de $D_c = 0$ no lado de $\\bot$", "(d) crossing $D_c = 0$ on the $\\bot$ side"), pad=3, fontsize=7.5)
+    # (e) série espelhada: Z linear, Z circular e o estado do para-analisador (amostras 300 a 450)
+    ax = axs[4]
+    i0 = 300
+    t = np.array([q["t"] for q in s[i0:]])
+    for a, b in ((320, 360), (360, 420), (420, 450)):
+        ax.axvspan(a, b, color="#f3f3f3" if a != 420 else "#e4e4e4", lw=0)
+    ax.plot(t, [q["z_pa"] for q in s[i0:]], color=TEXTO, lw=0.9, drawstyle="steps-post", label=_t("estado do PA ($Z_k$)", "para-analyser state ($Z_k$)"))
+    ax.plot(t, [q["z"] for q in s[i0:]], color=CINZA, lw=1.1, ls=(0, (4, 2)), label="$Z$ (linear)")
+    ax.plot(t, [q["z_circ"] for q in s[i0:]], color=AZUL, lw=1.1, label="$Z_{circ}$")
+    ax.plot(t, [q["zct"] for q in s[i0:]], color=LARANJA, lw=1.1, label="$Z_{ct}$")
+    ax.set_xlim(i0, 450)
+    ax.set_xticks([300, 320, 360, 420, 450])
+    ax.set_ylim(-1.08, 1.08)
+    ax.set_yticks([-1, -0.5, 0, 0.5, 1])
+    ax.yaxis.set_major_formatter(VIRG)
+    ax.set_xlabel(_t("amostra", "sample"), labelpad=1)
+    ax.tick_params(length=2.5, pad=2)
+    for a, b, nome in ((320, 360, _t("súbito", "sudden")), (360, 420, _t("deriva", "drift")), (420, 450, _t("morto", "dead"))):
+        ax.text((a + b) / 2, 1.02, nome, ha="center", va="bottom", fontsize=6.2, color=TEXTO, transform=ax.get_xaxis_transform())
+    ax.legend(loc="lower left", frameon=False, fontsize=6, ncol=1, handlelength=2.0, borderaxespad=0.2, labelspacing=0.25)
+    ax.set_title(_t("(e) série espelhada ($D_{ct} < 0$)", "(e) mirrored series ($D_{ct} < 0$)"), pad=12, fontsize=7.5)
+    # (f) trajetória de (Z_c, Z_ct) na série espelhada, sobre o círculo dos doze estados
+    ax = axs[5]
+    ang = np.linspace(0, 2 * np.pi, 361)
+    ax.plot(np.cos(ang), np.sin(ang), color="#cccccc", lw=0.6, zorder=1)
+    for e in ESTADOS:
+        a = ANGULO[e]
+        ax.plot([np.cos(a)], [np.sin(a)], marker="o", ms=2.6, color="#9a9a9a", mec="white", mew=0.4, zorder=3)
+        if e not in ("t", "F", "⊤", "⊥"):
+            ax.text(1.17 * np.cos(a), 1.17 * np.sin(a), e, ha="center", va="center", fontsize=5.0, color="#555555", zorder=3)
+    ax.plot([-1, 0, 1, 0, -1], [0, 1, 0, -1, 0], color=TEXTO, lw=0.6, zorder=2)
+    seg = s[300:]
+    zc = np.array([q["zc"] for q in seg]); zct = np.array([q["zct"] for q in seg]); tt = np.array([q["t"] for q in seg])
+    sc = ax.scatter(zc, zct, c=tt, cmap=SEQ, s=5, lw=0, zorder=4, vmin=300, vmax=450)
+    ax.plot(zc, zct, color="#b0b0b0", lw=0.4, zorder=3)
+    cb = fig.colorbar(sc, ax=ax, fraction=0.045, pad=0.02, ticks=[300, 320, 360, 420, 450])
+    cb.ax.tick_params(labelsize=6, length=2)
+    cb.outline.set_linewidth(0.5)
+    cb.set_label(_t("amostra", "sample"), fontsize=6.5, labelpad=2)
+    for s_, x_, y_ in (("t", 1.1, 0.0), ("F", -1.1, 0.0), ("⊤", 0.0, 1.1), ("⊥", 0.0, -1.1)):
+        ax.text(x_, y_, s_, ha="center", va="center", fontsize=7.5, color=TEXTO, zorder=5, weight="bold")
+    ax.set_aspect("equal")
+    ax.set_xlim(-1.3, 1.3)
+    ax.set_ylim(-1.3, 1.3)
+    ax.set_xticks([-1, 0, 1]); ax.set_yticks([-1, 0, 1])
+    ax.xaxis.set_major_formatter(VIRG); ax.yaxis.set_major_formatter(VIRG)
+    ax.tick_params(length=2.5, pad=2)
+    ax.set_xlabel("$Z_c$", labelpad=1); ax.set_ylabel("$Z_{ct}$", labelpad=1)
+    ax.set_title(_t("(f) trajetória de $(Z_c, Z_{ct})$", "(f) trajectory of $(Z_c, Z_{ct})$"), pad=3, fontsize=7.5)
+    for ax, rot in zip(axs, "abcdef"):
+        pass
+    salva(fig, "fig7_saida_2d")
+
+
 if __name__ == "__main__":
-    quais = sys.argv[1:] or ["1", "2", "3", "4", "5", "6"]
+    quais = [a for a in sys.argv[1:] if a != "en"] or ["1", "2", "3", "4", "5", "6", "7"]
     for q in quais:
-        {"1": fig1, "2": fig2, "3": fig3, "4": fig4, "5": fig5, "6": fig6}[q]()
+        {"1": fig1, "2": fig2, "3": fig3, "4": fig4, "5": fig5, "6": fig6, "7": fig7}[q]()
     print("figuras gravadas em", FIG)
