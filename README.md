@@ -121,3 +121,7 @@ resultados/    varredura.json, estudo_caso.json, serie.json
   saíram; Resumo/Abstract encurtados; parágrafo redundante da Discussão removido. Os insumos dos equipamentos da
   cápsula Code Ocean do ESWA são sintéticos em espaço de grau; o único dado real ali é o log de ping do enlace satelital
   (16 h, 56 mil amostras), ainda não usado.
+- 23/12/2026: Figura 2 (mapa de Z) refeita a pedido ("melhorar imagem"): campo de cor vetorial (contourf com 100
+  níveis, bordas fechadas) em vez de pcolormesh rasterizado, que o Word reamostrava e borrava; linhas de nível de Z a
+  meio caminho entre centros (os centros têm patamares exatos e dão curvas ruins); nomes dos oito estados não extremos
+  no primeiro painel; barra de cor com os doze estados. SVG de 3,5 MB; docx 2,8 MB.

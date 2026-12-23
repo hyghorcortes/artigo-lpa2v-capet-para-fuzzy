@@ -430,13 +430,16 @@ def monta():
     T("A Figura 2 mostra *Z* em todo o losango para *m*_{e_adj} = 0,5, 0,7 e 0,9, com as fronteiras do "
       "para-analisador do CAPet sobrepostas e a região de abstenção clareada. Nas três, *Z* passa de −1/2 (F) "
       "a +1/2 (t) ao longo do eixo da certeza e tende a 0 (⊤) no alto, sem degraus nas fronteiras; a transição "
-      "entre os lados F e t é mais rápida perto do centro, onde todas as ativações são pequenas. Com a memória "
+      "entre os lados F e t é mais rápida perto do centro, onde todas as ativações são pequenas, como mostram as "
+      "linhas de nível, que se adensam ali e cruzam as fronteiras do para-analisador sem se quebrar. Com a memória "
       "cheia, a faixa fora da abstenção se estreita e *Z* nela depende quase só de *D*_{c}.")
     d.largura_total_inicio()
     d.figura(FIG / "fig3_mapa_z.png", 2,
              "Valor único *Z* do CAPet-PF no reticulado para três alturas de corte. Linhas cheias: fronteiras do "
              "para-analisador do CAPet (±*V*_{c} e ±*V*_{ct}); tracejadas: diagonais que separam as tendências; "
-             "região clareada: abstenção do nó (|*D*_{ct}| ≥ 1 − *m*_{e_adj}).", largura_total=True, largura_cm=16.0)
+             "região clareada: abstenção do nó (|*D*_{ct}| ≥ 1 − *m*_{e_adj}); linhas brancas: níveis de *Z* a meio "
+             "caminho entre centros de estados vizinhos (±1/12, ±1/4, ±5/12), que cruzam as fronteiras sem degrau. "
+             "No primeiro painel, os nomes dos oito estados não extremos.", largura_total=True, largura_cm=16.0)
     d.largura_total_fim()
     n5, n9 = {q["nome"]: q for q in VA["notaveis"]["0.5"]}, {q["nome"]: q for q in VA["notaveis"]["0.9"]}
     T("Nos vértices t e F, os dois nós concordam e *Z* vale "

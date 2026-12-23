@@ -127,13 +127,17 @@ def fig2():
 
 
 def fig3():
-    """Mapas de Z no losango para três alturas de corte, com as fronteiras do para-analisador."""
+    """Mapas de Z no losango para três alturas de corte, com as fronteiras do para-analisador.
+
+    O campo de cor é vetorial (contourf com 40 níveis), para o Word não reamostrar; linhas finas marcam os níveis
+    de Z nos centros dos estados (±1/6, ±1/3, ±1/2) e mostram que não há degrau nas fronteiras."""
     alturas = (0.5, 0.7, 0.9)
-    n = 401
+    n = 281
     g = np.linspace(-1, 1, n)
     dc, dct = np.meshgrid(g, g)
     dentro = np.abs(dc) + np.abs(dct) <= 1.0 + 1e-9
-    fig, axs = plt.subplots(1, 3, figsize=(17.0 * CM, 6.9 * CM), gridspec_kw={"wspace": 0.10})
+    fig, axs = plt.subplots(1, 3, figsize=(17.0 * CM, 7.3 * CM), gridspec_kw={"wspace": 0.08})
+    niveis = np.linspace(-1, 1, 101)
     for ax, m in zip(axs, alturas):
         vc, vct = m, 1 - m
         z = np.full(dc.shape, np.nan)
@@ -141,16 +145,25 @@ def fig3():
             for j in range(n):
                 if dentro[i, j]:
                     z[i, j] = para_fuzzy(float(dc[i, j]), float(dct[i, j]), vc, vct)["z"]
-        im = ax.pcolormesh(g, g, z, cmap=DIVERGE, vmin=-1, vmax=1, shading="nearest", rasterized=True)
+        zc = np.clip(z, -1 + 1e-6, 1 - 1e-6)
+        cf = ax.contourf(g, g, zc, levels=niveis, cmap=DIVERGE, vmin=-1, vmax=1, antialiased=False)
+        cf.set_edgecolor("face")          # fecha as frestas entre os polígonos de nível no PDF/SVG
+        cf.set_linewidth(0.15)
+        # curvas de nível de Z a meio caminho entre centros de estados vizinhos (±1/12, ±1/4, ±5/12), só fora da
+        # abstenção; os próprios centros não servem porque Z tem patamares exatos neles
+        zl = np.where(np.abs(dct) < vct - 1e-9, z, np.nan)
+        ax.contour(g, g, zl, levels=[-5 / 12, -0.25, -1 / 12, 1 / 12, 0.25, 5 / 12], colors="#ffffff",
+                   linewidths=0.5, alpha=0.95, zorder=1.5)
         # abstenção do CAPet (|D_ct| >= 1 - m_e_adj): véu branco translúcido sobre os dois triângulos
-        # (hachura evitada: o Word desenha mal padrões de preenchimento vindos do SVG)
         for sy in (-1, 1):
-            ax.fill([-(1 - vct), 1 - vct, 0], [sy * vct, sy * vct, sy * 1.0], color="white", alpha=0.62, lw=0,
+            ax.fill([-(1 - vct), 1 - vct, 0], [sy * vct, sy * vct, sy * 1.0], color="white", alpha=0.66, lw=0,
                     zorder=2)
-        ax.text(0, vct + (1 - vct) * 0.38, "abstenção", ha="center", va="center", fontsize=6,
-                color="#555555", zorder=4)
+        ax.text(0, vct + (1 - vct) * 0.40, "abstenção", ha="center", va="center", fontsize=6.2, style="italic",
+                color="#444444", zorder=4)
+        ax.text(0, -vct - (1 - vct) * 0.40, "abstenção", ha="center", va="center", fontsize=6.2, style="italic",
+                color="#444444", zorder=4)
         # fronteiras do para-analisador
-        k = dict(color=TEXTO, lw=0.6)
+        k = dict(color=TEXTO, lw=0.7, zorder=3)
         for x in (-vc, vc):
             ax.plot([x, x], [-(1 - abs(x)), 1 - abs(x)], **k)
         for y in (-vct, vct):
@@ -158,8 +171,8 @@ def fig3():
         # diagonais do quadrado interno: D_ct_r = (V_c/V_ct) D_ct = ±D_c
         for sx in (-1, 1):
             for sy in (-1, 1):
-                ax.plot([0, sx * vc], [0, sy * vct], color=TEXTO, lw=0.5, ls=(0, (2, 1.5)))
-        ax.plot([-1, 0, 1, 0, -1], [0, 1, 0, -1, 0], color=TEXTO, lw=0.7)
+                ax.plot([0, sx * vc], [0, sy * vct], color=TEXTO, lw=0.55, ls=(0, (2, 1.5)), zorder=3)
+        ax.plot([-1, 0, 1, 0, -1], [0, 1, 0, -1, 0], color=TEXTO, lw=0.8, zorder=3)
         ax.set_aspect("equal")
         ax.set_xlim(-1.02, 1.02)
         ax.set_ylim(-1.02, 1.02)
@@ -171,15 +184,26 @@ def fig3():
         ax.set_xlabel("$D_c$", labelpad=1)
         ax.set_title(f"$m_{{e\\_adj}} = {m:.1f}$".replace(".", "{,}") + f"  ($V_c = {vc:.1f}$; $V_{{ct}} = {vct:.1f}$)".replace(".", "{,}"),
                      pad=4)
-        for s, x, y in (("t", 0.86, -0.02), ("F", -0.86, -0.02), ("⊤", 0.0, 0.9), ("⊥", 0.0, -0.9)):
-            ax.text(x, y, s, ha="center", va="center", fontsize=8, color=TEXTO, zorder=5)
+        for s_, x, y in (("t", 0.90, -0.02), ("F", -0.90, -0.02), ("⊤", 0.0, 0.92), ("⊥", 0.0, -0.92)):
+            ax.text(x, y, s_, ha="center", va="center", fontsize=8, color=TEXTO, zorder=5, weight="bold")
         for sp in ("left", "bottom"):
             ax.spines[sp].set_visible(False)
+    # nomes dos oito estados não extremos no primeiro painel (regiões do para-analisador clássico)
+    ax = axs[0]
+    for s_, x, y in (("Qt→⊤", 0.32, 0.10), ("Qt→⊥", 0.32, -0.10), ("QF→⊤", -0.32, 0.10), ("QF→⊥", -0.32, -0.10),
+                     ("Q⊤→t", 0.17, 0.40), ("Q⊤→F", -0.17, 0.40), ("Q⊥→t", 0.17, -0.40), ("Q⊥→F", -0.17, -0.40)):
+        ax.text(x, y, s_, ha="center", va="center", fontsize=5.2, color=TEXTO, zorder=5,
+                bbox=dict(boxstyle="round,pad=0.1", fc="white", ec="none", alpha=0.8))
     axs[0].set_ylabel("$D_{ct}$")
     for ax in axs[1:]:
         ax.set_yticklabels([])
-    cb = fig.colorbar(im, ax=axs, orientation="vertical", fraction=0.025, pad=0.02, ticks=[-1, -0.5, 0, 0.5, 1])
-    cb.ax.set_yticklabels(["−1 (⊥)", "−0,5 (F)", "0 (⊤)", "+0,5 (t)", "+1 (⊥)"])
+    cb = fig.colorbar(cf, ax=axs, orientation="vertical", fraction=0.025, pad=0.02, ticks=[-1 + k / 6 for k in range(13)])
+    rot = {-6: "−1 (⊥)", -3: "−0,5 (F)", 0: "0 (⊤)", 3: "+0,5 (t)", 6: "+1 (⊥)"}
+    cb.ax.set_yticklabels([rot.get(k - 6, CICLO[k]) for k in range(13)])
+    for lab, k in zip(cb.ax.get_yticklabels(), range(13)):
+        if (k - 6) not in rot:
+            lab.set_fontsize(5.6)
+            lab.set_color("#555555")
     cb.ax.tick_params(length=2, labelsize=7)
     cb.set_label("$Z$", labelpad=2)
     cb.outline.set_linewidth(0.5)
