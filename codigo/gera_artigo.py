@@ -427,13 +427,12 @@ def monta():
     # ------------------------------------------------------------ 4. resultados
     A(secao("Resultados", 4))
     A(subsecao("4.1", "Varredura do reticulado"))
-    T("A Figura 2 mostra *Z* em todo o losango para *m*_{e_adj} de 0,5 a 0,9, em passos de 0,1, com as "
-      "fronteiras do para-analisador do CAPet sobrepostas, as doze regiões numeradas na ordem do ciclo (1 = ⊥, "
-      "2 = Q⊥→F, …, 12 = Q⊥→t; painel f) e a região de abstenção clareada. Nas cinco, *Z* passa de −1/2 (F) "
-      "a +1/2 (t) ao longo do eixo da certeza e tende a 0 (⊤) no alto, sem degraus nas fronteiras; a transição "
-      "entre os lados F e t é mais rápida perto do centro, onde todas as ativações são pequenas, como mostram as "
-      "linhas de nível, que se adensam ali e cruzam as fronteiras do para-analisador sem se quebrar. Com a memória "
-      "cheia, a faixa fora da abstenção se estreita e *Z* nela depende quase só de *D*_{c}.")
+    T("A Figura 2 mostra os reticulados do CAPet para *m*_{e_adj} de 0,50 a 0,90, com as fronteiras do "
+      "para-analisador, as doze regiões numeradas na ordem do ciclo (1 = ⊥, 2 = Q⊥→F, …, 12 = Q⊥→t) e a região "
+      "de abstenção em cinza; são sobre essas malhas que o bloco Para-Fuzzy calcula *Z*. Na varredura, *Z* passa "
+      "de −1/2 (F) a +1/2 (t) ao longo do eixo da certeza e tende a 0 (⊤) no alto, sem degraus nas fronteiras; a "
+      "transição entre os lados F e t é mais rápida perto do centro, onde todas as ativações são pequenas. Com a "
+      "memória cheia, a faixa fora da abstenção se estreita e *Z* nela depende quase só de *D*_{c}.")
     n5, n9 = {q["nome"]: q for q in VA["notaveis"]["0.5"]}, {q["nome"]: q for q in VA["notaveis"]["0.9"]}
     T("Nos vértices t e F, os dois nós concordam e *Z* vale "
       f"±{f(n5['vértice t']['z'], 2)} com *m*_{{e_adj}} = 0,5 e ±{f(n9['vértice t']['z'], 2)} com 0,9, quando "
@@ -460,12 +459,11 @@ def monta():
     # Figura 2 no fim da 4.1: o texto da subseção completa a página e a figura abre a seguinte sem vazio
     d.largura_total_inicio()
     d.figura(FIG / "fig3_mapa_z.png", 2,
-             "Reticulados do CAPet-PF para cinco alturas de corte (a–e), com as doze regiões do para-analisador "
-             "numeradas em círculos na ordem do ciclo e o campo de cor do valor único *Z*; o painel (f) liga cada "
-             "número ao estado e ao valor de *Z* no centro da região. Linhas cheias: fronteiras do para-analisador "
-             "do CAPet (±*V*_{c} e ±*V*_{ct}); tracejadas: diagonais que separam as tendências; região clareada: "
-             "abstenção do nó (|*D*_{ct}| ≥ 1 − *m*_{e_adj}); linhas brancas: níveis de *Z* a meio caminho entre "
-             "centros de estados vizinhos (±1/12, ±1/4, ±5/12), que cruzam as fronteiras sem degrau.",
+             "Reticulados do CAPet para seis alturas de corte, de *m*_{e_adj} = 0,50 (a) a 0,90 (f), com as doze "
+             "regiões do para-analisador numeradas em círculos na ordem do ciclo (legenda abaixo). Linhas cheias: "
+             "fronteiras ±*V*_{c} e ±*V*_{ct}; tracejadas: diagonais que separam as tendências; área cinza: abstenção "
+             "do nó (|*D*_{ct}| ≥ 1 − *m*_{e_adj}). Com a memória cheia, o retângulo interno se achata e as regiões "
+             "t e F encolhem, mas o bloco Para-Fuzzy calcula *Z* sobre a mesma malha.",
              largura_total=True, largura_cm=16.0)
     d.largura_total_fim()
     A(subsecao("4.2", "Estudo de caso: dois sensores redundantes de temperatura"))

@@ -127,113 +127,76 @@ def fig2():
 
 
 def fig3():
-    """Reticulados do CAPet-PF para cinco alturas de corte, no estilo do grupo: as doze regiões do para-analisador
-    numeradas em círculos (1 = ⊥, 2 = Q⊥→F, ..., 12 = Q⊥→t, na ordem do ciclo), legenda no sexto painel.
-
-    O campo de cor é Z (vetorial, contourf com 100 níveis, para o Word não reamostrar); linhas brancas marcam os
-    níveis de Z a meio caminho entre centros de estados vizinhos e mostram que não há degrau nas fronteiras."""
-    alturas = (0.5, 0.6, 0.7, 0.8, 0.9)
-    n = 281
-    g = np.linspace(-1, 1, n)
-    dc, dct = np.meshgrid(g, g)
-    dentro = np.abs(dc) + np.abs(dct) <= 1.0 + 1e-9
-    fig, axs2 = plt.subplots(2, 3, figsize=(17.0 * CM, 12.4 * CM), gridspec_kw={"wspace": 0.10, "hspace": 0.34})
-    axs = list(axs2.flat)
-    niveis = np.linspace(-1, 1, 101)
+    """Reticulados do para-analisador do CAPet para seis alturas de corte, no estilo do grupo (Fig. 8 do ESWA 2023 e
+    Fig. 14 da dissertação): preto e branco, doze regiões numeradas em círculos na ordem do ciclo (1 = ⊥, 2 = Q⊥→F,
+    ..., 12 = Q⊥→t), abstenção em cinza claro, eixos D_c/D_ct e valores de controle anotados; legenda numa faixa."""
+    alturas = (0.50, 0.58, 0.66, 0.74, 0.82, 0.90)
+    fig = plt.figure(figsize=(17.0 * CM, 10.4 * CM))
+    gs = fig.add_gridspec(3, 3, height_ratios=[1, 1, 0.13], wspace=0.06, hspace=0.16, left=0.01, right=0.99,
+                          top=0.95, bottom=0.01)
+    axs = [fig.add_subplot(gs[r, c]) for r in range(2) for c in range(3)]
     num = {nome: k + 1 for k, nome in enumerate(CICLO[:12])}   # 1 ⊥, 2 Q⊥→F, ..., 12 Q⊥→t
-    cf = None
-    for ax, m, rot in zip(axs, alturas, "abcde"):
+    CIRC = dict(boxstyle="circle,pad=0.22", fc="white", ec=TEXTO, lw=0.5)   # sem alfa: o Word rasterizaria
+    for ax, m, rot in zip(axs, alturas, "abcdef"):
         vc, vct = m, 1 - m
-        z = np.full(dc.shape, np.nan)
-        for i in range(n):
-            for j in range(n):
-                if dentro[i, j]:
-                    z[i, j] = para_fuzzy(float(dc[i, j]), float(dct[i, j]), vc, vct)["z"]
-        zc = np.clip(z, -1 + 1e-6, 1 - 1e-6)
-        cf = ax.contourf(g, g, zc, levels=niveis, cmap=DIVERGE, vmin=-1, vmax=1, antialiased=False)
-        cf.set_edgecolor("face")          # fecha as frestas entre os polígonos de nível no PDF/SVG
-        cf.set_linewidth(0.15)
-        # curvas de nível de Z a meio caminho entre centros de estados vizinhos, só fora da abstenção
-        zl = np.where(np.abs(dct) < vct - 1e-9, z, np.nan)
-        ax.contour(g, g, zl, levels=[-5 / 12, -0.25, -1 / 12, 1 / 12, 0.25, 5 / 12], colors="#ffffff",
-                   linewidths=0.45, alpha=0.95, zorder=1.5)
-        # abstenção do CAPet (|D_ct| >= 1 - m_e_adj): véu branco translúcido sobre os dois triângulos
+        # abstenção do CAPet (|D_ct| >= 1 - m_e_adj): cinza claro nos dois triângulos
         for sy in (-1, 1):
-            ax.fill([-(1 - vct), 1 - vct, 0], [sy * vct, sy * vct, sy * 1.0], color="white", alpha=0.66, lw=0,
-                    zorder=2)
+            ax.fill([-(1 - vct), 1 - vct, 0], [sy * vct, sy * vct, sy * 1.0], color="#e6e6e6", lw=0, zorder=1)
             ax.text(0, sy * (vct + (1 - vct) * 0.20), "abstenção", ha="center", va="center", fontsize=5.6,
-                    style="italic", color="#444444", zorder=4)
-        # fronteiras do para-analisador
-        k = dict(color=TEXTO, lw=0.7, zorder=3)
+                    style="italic", color="#555555", zorder=4)
+        # losango, fronteiras do para-analisador e diagonais do retângulo interno
+        ax.plot([-1, 0, 1, 0, -1], [0, 1, 0, -1, 0], color=TEXTO, lw=1.0, zorder=3)
         for x in (-vc, vc):
-            ax.plot([x, x], [-(1 - abs(x)), 1 - abs(x)], **k)
+            ax.plot([x, x], [-(1 - abs(x)), 1 - abs(x)], color=TEXTO, lw=0.8, zorder=3)
         for y in (-vct, vct):
-            ax.plot([-(1 - abs(y)), 1 - abs(y)], [y, y], **k)
-        # diagonais do quadrado interno: D_ct_r = (V_c/V_ct) D_ct = ±D_c
+            ax.plot([-(1 - abs(y)), 1 - abs(y)], [y, y], color=TEXTO, lw=0.8, zorder=3)
         for sx in (-1, 1):
             for sy in (-1, 1):
-                ax.plot([0, sx * vc], [0, sy * vct], color=TEXTO, lw=0.55, ls=(0, (2, 1.5)), zorder=3)
-        ax.plot([-1, 0, 1, 0, -1], [0, 1, 0, -1, 0], color=TEXTO, lw=0.8, zorder=3)
+                ax.plot([0, sx * vc], [0, sy * vct], color=TEXTO, lw=0.6, ls=(0, (2.2, 1.6)), zorder=3)
+        # eixos D_c e D_ct com seta a partir dos vértices, e letras dos estados extremos junto aos vértices
+        ar = dict(arrowstyle="-|>,head_width=0.12,head_length=0.25", color=TEXTO, lw=0.6, shrinkA=0, shrinkB=0)
+        ax.annotate("", xy=(1.22, 0), xytext=(1.0, 0), arrowprops=ar, zorder=3)
+        ax.annotate("", xy=(0, 1.20), xytext=(0, 1.0), arrowprops=ar, zorder=3)
+        ax.text(1.25, 0, "$D_c$", ha="left", va="center", fontsize=7)
+        ax.text(0.05, 1.19, "$D_{ct}$", ha="left", va="center", fontsize=7)
+        for s_, x, y, ha, va in (("t", 1.04, -0.06, "left", "top"), ("F", -1.04, -0.06, "right", "top"),
+                                 ("⊤", -0.06, 1.03, "right", "bottom"), ("⊥", 0.06, -1.03, "left", "top")):
+            ax.text(x, y, s_, ha=ha, va=va, fontsize=7.5, color=TEXTO, weight="bold", zorder=5)
+        # valores de controle: as fronteiras D_c = V_c e D_ct = V_ct prolongadas em pontilhado para fora do losango,
+        # com o rótulo na ponta (as negativas são simétricas e ficam para a legenda)
+        gui = dict(arrowstyle="-", color="#333333", lw=0.5, ls=(0, (1, 1.5)), shrinkA=0, shrinkB=1)
+        d_ = 0.24
+        ax.annotate("$V_c$", xy=(vc, 1 - vc), xytext=(vc, 1 - vc + d_), fontsize=6.5, ha="center", va="bottom",
+                    arrowprops=gui)
+        ax.annotate("$V_{ct}$", xy=(-(1 - vct), vct), xytext=(-(1 - vct) - d_, vct), fontsize=6.5, ha="right",
+                    va="center", arrowprops=gui)
         # números das doze regiões, em círculos, nos baricentros (regiões Q: triângulos do retângulo interno)
-        e_ = 0.09 if vct <= 0.12 else 0.0   # desloca os pares ±D_ct quando o retângulo interno fica muito baixo
+        e_ = 0.10 if vct <= 0.20 else 0.0   # desloca os pares ±D_ct quando o retângulo interno fica muito baixo
         pos = {"⊥": (0, -(vct + (1 - vct) * 0.52)), "⊤": (0, vct + (1 - vct) * 0.52),
                "t": (vc + (1 - vc) * 0.42, 0), "F": (-(vc + (1 - vc) * 0.42), 0),
                "Qt→⊤": ((2 / 3 + e_) * vc, vct / 3), "Q⊤→t": ((1 / 3 + e_) * vc, 2 * vct / 3),
                "Qt→⊥": ((2 / 3 - e_) * vc, -vct / 3), "Q⊥→t": ((1 / 3 - e_) * vc, -2 * vct / 3),
                "QF→⊤": (-(2 / 3 + e_) * vc, vct / 3), "Q⊤→F": (-(1 / 3 + e_) * vc, 2 * vct / 3),
                "QF→⊥": (-(2 / 3 - e_) * vc, -vct / 3), "Q⊥→F": (-(1 / 3 - e_) * vc, -2 * vct / 3)}
-        fs = 6.0 if m <= 0.7 else (5.2 if m <= 0.8 else 4.4)
+        fs = 6.2 if vct >= 0.30 else (5.4 if vct >= 0.20 else 4.6)
         for nome, (x, y) in pos.items():
-            ax.text(x, y, str(num[nome]), ha="center", va="center", fontsize=fs, color=TEXTO, zorder=6,
-                    bbox=dict(boxstyle="circle,pad=0.22", fc="white", ec=TEXTO, lw=0.45))   # sem alfa: o Word rasteriza
+            ax.text(x, y, str(num[nome]), ha="center", va="center", fontsize=fs, color=TEXTO, zorder=6, bbox=CIRC)
         ax.set_aspect("equal")
-        ax.set_xlim(-1.16, 1.16)
-        ax.set_ylim(-1.16, 1.16)
-        ax.set_xticks([-1, -0.5, 0, 0.5, 1])
-        ax.set_yticks([-1, -0.5, 0, 0.5, 1])
-        ax.xaxis.set_major_formatter(VIRG)
-        ax.yaxis.set_major_formatter(VIRG)
-        ax.tick_params(axis="x", length=2.5, pad=2)
-        ax.tick_params(axis="y", length=0, pad=3)   # sem traços à esquerda, que se confundiam com o rótulo F
-        ax.set_title(f"({rot}) $m_{{e\\_adj}} = {m:.1f}$".replace(".", "{,}") + "\n"
-                     + f"$V_c = {vc:.1f}$; $V_{{ct}} = {vct:.1f}$".replace(".", "{,}"), pad=3, fontsize=7.5,
-                     linespacing=1.15)
-        # vértices nomeados fora do losango, para não cobrir as regiões t e F quando elas encolhem
-        for s_, x, y in (("t", 1.085, 0.0), ("F", -1.085, 0.0), ("⊤", 0.0, 1.075), ("⊥", 0.0, -1.085)):
-            ax.text(x, y, s_, ha="center", va="center", fontsize=7.5, color=TEXTO, zorder=5, weight="bold")
-        for sp in ("left", "bottom"):
-            ax.spines[sp].set_visible(False)
-    for ax in (axs[0], axs[3]):
-        ax.set_ylabel("$D_{ct}$", labelpad=1)
-    for ax in (axs[1], axs[2], axs[4]):
-        ax.set_yticklabels([])
-    for ax in (axs[2], axs[3], axs[4]):
-        ax.set_xlabel("$D_c$", labelpad=1)
-    for ax in (axs[0], axs[1]):
-        ax.set_xticklabels([])
-    # sexto painel: legenda número -> estado -> Z no centro do estado
-    ax = axs[5]
+        ax.set_xlim(-1.42, 1.42)
+        ax.set_ylim(-1.30, 1.30)
+        ax.axis("off")
+        ax.set_title(f"({rot}) $m_{{e\\_adj}} = {m:.2f}$".replace(".", "{,}")
+                     + f"   ($V_c = {vc:.2f}$; $V_{{ct}} = {vct:.2f}$)".replace(".", "{,}"), pad=1, fontsize=7.2)
+    # faixa de legenda: número -> estado, em duas linhas de seis
+    ax = fig.add_subplot(gs[2, :])
     ax.axis("off")
-    ax.set_title("(f) estados: número, nome\ne valor de $Z$ no centro", pad=3, fontsize=7.5, linespacing=1.15)
-    zs = ("±1", "−5/6", "−2/3", "−1/2", "−1/3", "−1/6", "0", "1/6", "1/3", "1/2", "2/3", "5/6")
     for k_, nome in enumerate(CICLO[:12]):
-        col, lin = divmod(k_, 6)
-        x0 = 0.04 + 0.52 * col
-        y0 = 0.90 - 0.15 * lin
-        ax.text(x0, y0, str(k_ + 1), ha="center", va="center", fontsize=6.0, color=TEXTO, transform=ax.transAxes,
-                bbox=dict(boxstyle="circle,pad=0.22", fc="white", ec=TEXTO, lw=0.45))
-        zt = zs[k_]
-        ax.text(x0 + 0.08, y0, f"{nome}", ha="left", va="center", fontsize=7, color=TEXTO, transform=ax.transAxes)
-        ax.text(x0 + 0.30, y0, zt, ha="left", va="center", fontsize=6.5, color="#555555", transform=ax.transAxes)
-    ax.text(0.5, -0.02, "faixa clareada: abstenção do CAPet ($|D_{ct}| \\geq 1 - m_{e\\_adj}$)", ha="center",
-            va="bottom", fontsize=6.3, color="#444444", transform=ax.transAxes, style="italic")
-    cb = fig.colorbar(cf, ax=axs2, orientation="vertical", fraction=0.022, pad=0.02, ticks=[-1, -0.5, 0, 0.5, 1])
-    cb.ax.set_yticklabels(["−1 (⊥)", "−0,5 (F)", "0 (⊤)", "+0,5 (t)", "+1 (⊥)"])
-    cb.ax.yaxis.set_minor_locator(matplotlib.ticker.FixedLocator([-1 + k / 6 for k in range(13)]))
-    cb.ax.tick_params(length=2.5, labelsize=7)
-    cb.ax.tick_params(which="minor", length=1.5)
-    cb.set_label("$Z$", labelpad=2)
-    cb.outline.set_linewidth(0.5)
+        lin, col = divmod(k_, 6)
+        x0 = 0.075 + 0.152 * col
+        y0 = 0.78 - 0.62 * lin
+        ax.text(x0, y0, str(k_ + 1), ha="center", va="center", fontsize=6.2, color=TEXTO, transform=ax.transAxes,
+                bbox=CIRC)
+        ax.text(x0 + 0.018, y0, nome, ha="left", va="center", fontsize=7.2, color=TEXTO, transform=ax.transAxes)
     salva(fig, "fig3_mapa_z")
 
 

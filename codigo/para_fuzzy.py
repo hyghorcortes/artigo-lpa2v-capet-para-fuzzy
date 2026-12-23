@@ -18,8 +18,14 @@ Regras: a tabela 6 x 6 do Para-Fuzzy (E = mínimo, OU = máximo).
 Saída: doze triângulos de semilargura 1/6 na escala cíclica -1 (⊥), -1/2 (F), 0 (⊤), +1/2 (t), +1 (⊥);
 defuzzificação pelo centro de gravidade das contribuições de cada regra (peso a(2 - a) para a ativação a,
 área do triângulo cortado), ou pela forma com singletons (peso a).
+Saída bidimensional (Z_c, Z_ct): a escala cíclica é um ângulo no reticulado (t em 0, ⊤ em π/2, F em π, ⊥ em
+−π/2; estados vizinhos a π/6), e a média vetorial dos estados ativos, com os mesmos pesos, dá um ponto do
+disco unitário cujo ângulo é o Z circular e cujo módulo R mede o acordo entre os estados ativos (R = 1 só com
+um estado). Resolve o defeito da escala linear, que coloca ⊥ nas duas pontas: ao longo de D_c = 0, com
+D_ct < 0, Z = 0 (o valor de ⊤) e, no vértice ⊥, Z salta de −1 a +1.
 Só a biblioteca padrão.
 """
+from math import atan2, cos, pi, sin, sqrt
 
 TERMOS_C = ("t", "Qt", "RCt", "RCF", "QF", "F")                 # eixo da certeza, de +1 a -1
 TERMOS_CT = ("⊥", "Q⊥", "RC⊥", "RC⊤", "Q⊤", "⊤")                 # eixo da contradição, de -1 a +1
@@ -38,6 +44,9 @@ REGRAS = {
 CICLO = ("⊥", "Q⊥→F", "QF→⊥", "F", "QF→⊤", "Q⊤→F", "⊤", "Q⊤→t", "Qt→⊤", "t", "Qt→⊥", "Q⊥→t", "⊥")
 CENTRO = {e: -1.0 + k / 6.0 for k, e in enumerate(CICLO) if e != "⊥"}
 ESTADOS = tuple(dict.fromkeys(CICLO))                             # os doze, na ordem do ciclo
+# Ângulo de cada estado no reticulado: φ = π/2 − πZ_k; t em 0, ⊤ em π/2, F em π, ⊥ em −π/2; passo π/6.
+ANGULO = {e: pi / 2.0 - pi * c for e, c in CENTRO.items()}
+ANGULO["⊥"] = -pi / 2.0
 
 
 def tri(x, a, b, c):
@@ -98,6 +107,37 @@ def defuzzifica(ativ, dc, metodo="cog"):
     return num / den if den > 0 else 0.0
 
 
+def vetor(ativ, metodo="cog"):
+    """Saída bidimensional: média vetorial (circular) dos estados ativos, com os pesos da defuzzificação.
+
+    Devolve (Z_c, Z_ct, R, Z_circ): Z_c e Z_ct são as componentes no reticulado (eixo da certeza e da
+    contradição), R = sqrt(Z_c² + Z_ct²) em [0, 1] é o comprimento médio resultante (1 só com um estado ativo;
+    0 com estados opostos em partes iguais), e Z_circ em (−1, 1] é o ângulo da resultante levado de volta à
+    escala cíclica, Z_circ = 1/2 − φ/π (⊥ em +1). Sem regra: (0, 0, 0, 0)."""
+    sx = sy = den = 0.0
+    for e, a in ativ.items():
+        w = a * (2.0 - a) if metodo == "cog" else a
+        sx += w * cos(ANGULO[e])
+        sy += w * sin(ANGULO[e])
+        den += w
+    if den <= 0.0:
+        return 0.0, 0.0, 0.0, 0.0
+    zc, zct = sx / den, sy / den
+    r = sqrt(zc * zc + zct * zct)
+    if r < 1e-12:
+        return zc, zct, 0.0, 0.0
+    z_circ = 0.5 - atan2(zct, zc) / pi
+    if z_circ > 1.0:
+        z_circ -= 2.0
+    return zc, zct, r, z_circ
+
+
+def distancia_ciclica(z1, z2):
+    """Distância entre dois valores da escala cíclica de Z (perímetro 2)."""
+    d = abs(z1 - z2) % 2.0
+    return min(d, 2.0 - d)
+
+
 def dominantes(ativ, tol=1e-9):
     """Estados de maior ativação (empates juntos), na ordem do ciclo."""
     if not ativ:
@@ -109,7 +149,9 @@ def dominantes(ativ, tol=1e-9):
 def para_fuzzy(dc, dct, vc=0.5, vct=0.5, metodo="cog", alfa=0.0):
     """Bloco completo: (D_c, D_ct) -> ativações, estados dominantes e valor único Z."""
     ativ, regras, pc, pct = ativacoes(dc, dct, vc, vct, alfa)
+    zc, zct, r, z_circ = vetor(ativ, metodo)
     return {"z": defuzzifica(ativ, dc, metodo), "ativacoes": ativ, "dominantes": dominantes(ativ),
+            "zc": zc, "zct": zct, "r": r, "z_circ": z_circ,
             "regras": regras, "pert_c": pc, "pert_ct": pct}
 
 

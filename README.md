@@ -133,6 +133,12 @@ resultados/    varredura.json, estudo_caso.json, serie.json
   mantidos; vértices t/F/⊤/⊥ fora do losango. Círculos sem alfa (com alfa o Word rasterizava cada um). Para seguir
   em 12 páginas sem vazios, os blocos de largura total mudaram de lugar: Figura 2 no fim da 4.1, Figura 3 e Tabela 2
   logo após a descrição da série, Figura 5 no fim da 4.3.
+- 23/12/2026: Figura 2 revista por inteiro a pedido ("tirar esse monte de colorido", "está muito ruim"): agora é
+  preto e branco no padrão do grupo (Fig. 8 do ESWA 2023, Fig. 14 da dissertação): seis reticulados (m_e_adj = 0,50
+  a 0,90 em passos de 0,08), sem eixos numerados, com eixos D_c/D_ct em seta, letras t/F/⊤/⊥ nos vértices,
+  fronteiras V_c e V_ct prolongadas em pontilhado com rótulo, abstenção em cinza, doze regiões em círculos
+  numerados e faixa de legenda número → estado. O campo de cor de Z, as linhas de nível e a barra de cor saíram;
+  o texto da 4.1 descreve Z sem apoio da figura. O arquivo continua `fig3_mapa_z.*` para não quebrar o fluxo.
 - 23/12/2026: `planos/PLANO_Q1.md` ganhou a seção 6 (plano de ação): estratégia Unisanta agora + versão estendida em inglês
   para ESWA, tabela de revistas por faixa (Q1 a não indexadas), etapas E0–E8 com entregável e esforço (25–30 dias
   úteis) e tabela de acompanhamento.

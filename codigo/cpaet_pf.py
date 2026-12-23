@@ -8,7 +8,8 @@ funções de pertinência deslizam, portanto, com a memória da qualidade da evi
 bloco é o Para-Fuzzy original.
 
 Saída: tudo o que o CAPet devolve (mu_er, estado discreto, abstenção, e, m_e, m_e_adj, D_c, D_ct) mais o
-valor único Z, as ativações dos doze estados e os estados dominantes. Só a biblioteca padrão.
+valor único Z, as ativações dos doze estados, os estados dominantes e a saída bidimensional (Z_c, Z_ct), com o
+módulo R e o Z circular. Só a biblioteca padrão.
 """
 from dataclasses import dataclass
 
@@ -22,6 +23,10 @@ class SaidaPF(Saida):
     ativacoes: dict = None
     dominantes: list = None
     z_pa: float = 0.0            # o estado discreto do para-analisador na escala de Z, para comparação
+    zc: float = 0.0              # saída bidimensional: componente no eixo da certeza
+    zct: float = 0.0             # e no eixo da contradição
+    r: float = 0.0               # módulo da resultante (acordo entre os estados ativos)
+    z_circ: float = 0.0          # ângulo da resultante na escala cíclica
     vc: float = 0.5
     vct: float = 0.5
 
@@ -38,4 +43,5 @@ class NoCPAetPF(NoCPAet):
         pf = para_fuzzy(s.dc, s.dct, vc, vct, self.metodo, self.alfa)
         return SaidaPF(s.mu_er, s.estado, s.abstencao, s.e, s.m_e, s.m_aj, s.dc, s.dct,
                        z=pf["z"], ativacoes=pf["ativacoes"], dominantes=pf["dominantes"],
-                       z_pa=centro_discreto(s.estado, s.dc), vc=vc, vct=vct)
+                       z_pa=centro_discreto(s.estado, s.dc), vc=vc, vct=vct,
+                       zc=pf["zc"], zct=pf["zct"], r=pf["r"], z_circ=pf["z_circ"])
