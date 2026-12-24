@@ -9,6 +9,7 @@ Grava em manuscrito/figuras/ cada figura em PNG (600 dpi, reserva), PDF (vetoria
   fig4_serie        série do estudo de caso
   fig5_subito       ampliação do desvio súbito: a anotação parada e a memória em movimento
   fig6_real         caso real (Intel Lab)
+  fig8_rede         rede de nós com três motes (21, 22, 23): leituras, mu_ER dos pares, nó-objetivo e diagnóstico
   fig7_saida_2d     saída bidimensional (Z_c, Z_ct): mapas de Z_ct e R, a costura de Z em D_c = 0 e a série
                     espelhada (contradição negativa), em que Z passa longe de ⊥ e o vetor não
 """
@@ -531,8 +532,113 @@ def fig7():
     salva(fig, "fig7_saida_2d")
 
 
+def fig8():
+    """Rede de nós com três motes (21 = A, 22 = B, 23 = C): (a) leituras; (b) mu_ER dos três nós de par, que entram
+    no nó-objetivo; (c) nó-objetivo (composição inconsistente): estado do CAPet na escala de Z e Z do CAPet-PF;
+    (d) suspeição por sensor e bandeiras do diagnóstico."""
+    s = json.loads((RAIZ / "resultados" / "serie_rede.json").read_text(encoding="utf-8"))
+    r = json.loads((RAIZ / "resultados" / "rede_nos.json").read_text(encoding="utf-8"))
+    ev = r["eventos"]
+    dias = np.array([x["bin"] for x in s]) / 288.0
+    def d(i):
+        return s[min(i, len(s) - 1)]["bin"] / 288.0
+    fig, axs = plt.subplots(4, 1, figsize=(17.0 * CM, 12.6 * CM), sharex=True,
+                            gridspec_kw={"height_ratios": [0.9, 0.8, 1.4, 0.8], "hspace": 0.14})
+    nomes = {"A": _t("A (mote 21)", "A (mote 21)"), "B": _t("B (mote 22)", "B (mote 22)"), "C": _t("C (mote 23)", "C (mote 23)")}
+    cores = {"A": AZUL, "B": LARANJA, "C": AQUA}
+    fases = []
+    ordem = sorted(ev, key=lambda x: ev[x]["deriva"])
+    for k, x in enumerate(ordem):
+        fim = ev[ordem[k + 1]]["deriva"] if k + 1 < len(ordem) else len(s)
+        fases.append((d(ev[x]["deriva"]), d(ev[x]["saturacao"]), _t(f"{x} deriva", f"{x} drifts"), "#f3f3f3"))
+        fases.append((d(ev[x]["saturacao"]), d(fim), _t(f"{x} saturado", f"{x} saturated"), "#e6e6e6"))
+    for ax in axs:
+        for i, f, nome, cor in fases:
+            ax.axvspan(i, f, color=cor, lw=0)
+        ax.set_xlim(0, 7)
+        ax.set_xticks(range(8))
+        ax.set_xticklabels([f"{18 + k}/03" for k in range(8)])
+        ax.tick_params(length=2.5, pad=2)
+    axs[0].text(d(0) + 1.4, 1.04, _t("3 sãos", "3 healthy"), ha="center", va="bottom", fontsize=6.5, color=TEXTO,
+                transform=axs[0].get_xaxis_transform())
+    for i, f, nome, cor in fases:
+        if f - i > 0.25:
+            axs[0].text((i + f) / 2, 1.04, nome, ha="center", va="bottom", fontsize=6.5, color=TEXTO,
+                        transform=axs[0].get_xaxis_transform())
+    # (a) leituras
+    ax = axs[0]
+    for x in "ABC":
+        ax.plot(dias, np.minimum([l[f"t{x}"] for l in s], 36.5), color=cores[x], lw=0.8, label=nomes[x])
+    ax.axhline(30, color="#cccccc", lw=0.5); ax.axhline(18, color="#cccccc", lw=0.5)
+    ax.set_ylim(14, 38)
+    ax.set_yticks([18, 24, 30, 36])
+    ax.set_ylabel(_t("temperatura (°C)", "temperature (°C)"))
+    ax.text(0.01, 0.95, _t("rampa do grau: 18 °C (0) a 30 °C (1); leituras acima de 36 °C cortadas",
+                           "degree ramp: 18 °C (0) to 30 °C (1); readings above 36 °C clipped"),
+            transform=ax.transAxes, fontsize=6.3, color=TEXTO, va="top")
+    ax.legend(loc="upper left", bbox_to_anchor=(0.0, 0.86), ncol=3, frameon=False, handlelength=2.0, columnspacing=1.0)
+    ax.text(-0.075, 1.0, "(a)", transform=ax.transAxes, fontsize=8, weight="bold")
+    # (b) mu_ER dos pares
+    ax = axs[1]
+    ax.axhline(0.5, color="#cccccc", lw=0.5)
+    est = {"AB": ("-", AZUL), "AC": ((0, (4, 1.5)), LARANJA), "BC": ((0, (1, 1.2)), AQUA)}
+    for p, (ls, cor) in est.items():
+        ax.plot(dias, [l["pares"][p]["mu_er"] for l in s], color=cor, lw=0.9, ls=ls,
+                label=f"$\\mu_{{ER}}$ {p[0]}{p[1]}")
+    ax.set_ylim(-0.05, 1.05)
+    ax.set_yticks([0, 0.5, 1])
+    ax.yaxis.set_major_formatter(VIRG)
+    ax.set_ylabel(_t("nós de par", "pair nodes"))
+    ax.legend(loc="upper left", bbox_to_anchor=(0.0, 1.02), ncol=1, frameon=False, handlelength=2.2, labelspacing=0.2)
+    ax.text(-0.075, 1.0, "(b)", transform=ax.transAxes, fontsize=8, weight="bold")
+    # (c) nó-objetivo
+    ax = axs[2]
+    o = [l["obj"]["inconsistente"] for l in s]
+    for y in (-0.5, 0, 0.5):
+        ax.axhline(y, color="#cccccc", lw=0.5)
+    ax.step(dias, [q["z_pa"] for q in o], where="post", color=LARANJA, lw=0.8,
+            label=_t("estado do CAPet na escala de $Z$, $Z_{PA}$", "CAPet state on the $Z$ scale, $Z_{PA}$"))
+    ax.plot(dias, [q["z"] for q in o], color=AZUL, lw=1.0, label=_t("$Z$ (CAPet-PF)", "$Z$ (CAPet-PF)"))
+    ab = [l["bin"] / 288.0 for l, q in zip(s, o) if q["abst"]]
+    ax.plot(ab, [-0.9] * len(ab), "|", color=TEXTO, ms=4, mew=0.5)
+    ax.text(0.01, 0.06, _t("abstenção do nó-objetivo", "objective-node abstention"), fontsize=6.3, transform=ax.transAxes, color=TEXTO)
+    ax.set_ylim(-1.05, 1.05)
+    ax.set_yticks([-1, -0.5, 0, 0.5, 1])
+    ax.yaxis.set_major_formatter(VIRG)
+    ax.set_ylabel(_t("nó-objetivo", "objective node"))
+    ax2 = ax.twinx()
+    ax2.set_ylim(-1.05, 1.05)
+    ax2.set_yticks([-1 + k / 6 for k in range(13)])
+    ax2.set_yticklabels(CICLO, fontsize=6.5)
+    ax2.tick_params(length=2, pad=1.5)
+    ax2.spines["top"].set_visible(False)
+    ax2.spines["right"].set_visible(True)
+    ax2.spines["right"].set_linewidth(0.6)
+    ax2.spines["right"].set_color("#444444")
+    ax.legend(loc="upper left", bbox_to_anchor=(0.0, 1.02), ncol=1, frameon=False, handlelength=2.2, labelspacing=0.2)
+    ax.text(-0.075, 1.0, "(c)", transform=ax.transAxes, fontsize=8, weight="bold")
+    # (d) diagnóstico
+    ax = axs[3]
+    ax.axhline(0, color="#cccccc", lw=0.5)
+    ax.axhline(r["parametros"]["limiar_susp"], color="#999999", lw=0.5, ls=(0, (2, 2)))
+    for x, (ls, cor) in zip("ABC", ((("-"), AZUL), ((0, (4, 1.5)), LARANJA), ((0, (1, 1.2)), AQUA))):
+        ax.plot(dias, [l["susp"][x] for l in s], color=cor, lw=0.9, ls=ls, label=_t(f"suspeição de {x}", f"suspicion of {x}"))
+    for k, x in enumerate("ABC"):
+        bd = [l["bin"] / 288.0 for l in s if l["bandeira"][x]]
+        ax.plot(bd, [-0.62 - 0.17 * k] * len(bd), "|", color=cores[x], ms=3.5, mew=0.6)
+    ax.text(0.01, 0.06, _t("bandeiras: A, B, C", "flags: A, B, C"), fontsize=6.3, transform=ax.transAxes, color=TEXTO)
+    ax.set_ylim(-1.05, 1.05)
+    ax.set_yticks([-1, -0.5, 0, 0.5, 1])
+    ax.yaxis.set_major_formatter(VIRG)
+    ax.set_ylabel(_t("diagnóstico", "diagnosis"))
+    ax.set_xlabel(_t("dia (março de 2004), medianas de 5 min", "day (March 2004), 5-min medians"))
+    ax.legend(loc="upper left", bbox_to_anchor=(0.0, 1.04), ncol=3, frameon=False, handlelength=2.2, columnspacing=1.2)
+    ax.text(-0.075, 1.0, "(d)", transform=ax.transAxes, fontsize=8, weight="bold")
+    salva(fig, "fig8_rede")
+
+
 if __name__ == "__main__":
-    quais = [a for a in sys.argv[1:] if a != "en"] or ["1", "2", "3", "4", "5", "6", "7"]
+    quais = [a for a in sys.argv[1:] if a != "en"] or ["1", "2", "3", "4", "5", "6", "7", "8"]
     for q in quais:
-        {"1": fig1, "2": fig2, "3": fig3, "4": fig4, "5": fig5, "6": fig6, "7": fig7}[q]()
+        {"1": fig1, "2": fig2, "3": fig3, "4": fig4, "5": fig5, "6": fig6, "7": fig7, "8": fig8}[q]()
     print("figuras gravadas em", FIG)

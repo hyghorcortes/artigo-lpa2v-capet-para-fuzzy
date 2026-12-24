@@ -67,6 +67,78 @@ def main():
             mac[f"MCRDp{chave}{tt}"] = f(d["r_medio"]["dp"], 3)
             mac[f"MCZct{chave}{tt}"] = f(d["zct_medio"]["media"], 2)
             mac[f"MCZctDp{chave}{tt}"] = f(d["zct_medio"]["dp"], 2)
+    # ---- rede de nós (E4): rede_nos.json
+    rn = json.loads((R / "rede_nos.json").read_text(encoding="utf-8"))
+    FASE = {"3 sãos": "Saos", "A deriva": "ADer", "A saturado": "ASat", "C deriva": "CDer", "C saturado": "CSat",
+            "B deriva": "BDer", "todos saturados": "Todos"}
+    def hm(bins):
+        h, m = divmod(bins * 5, 60)
+        return f"\\SI{{{h}}}{{h}}\\,\\SI{{{m:02d}}}{{min}}" if m else f"\\SI{{{h}}}{{h}}"
+    mac["RedeAmostras"] = str(rn["parametros"]["amostras"])
+    for x, e in rn["eventos"].items():
+        mac[f"RedeDeriva{x}"] = e["instante_deriva"][5:].replace("-", "/").replace(" ", "\\,")
+        mac[f"RedeSat{x}"] = e["instante_saturacao"][5:].replace("-", "/").replace(" ", "\\,")
+        mac[f"RedeDerivaBin{x}"] = str(e["deriva"])
+    for c, tag in (("inconsistente", "Inc"), ("indeterminada", "Ind")):
+        t = rn["obj_total"][c]
+        mac[f"RedeTrocas{tag}"] = str(t["trocas_pa"])
+        mac[f"RedePassoZPA{tag}"] = f(t["passo_medio_z_pa"], 3)
+        mac[f"RedePassoZ{tag}"] = f(t["passo_medio_z"], 3)
+        mac[f"RedeSaltoZPA{tag}"] = f(t["salto_max_z_pa"], 2)
+        mac[f"RedeSaltoZ{tag}"] = f(t["salto_max_z"], 2)
+        mac[f"RedeSaltoVetor{tag}"] = f(t["salto_max_vetor"], 2)
+        mac[f"RedeAbst{tag}"] = str(t["abstencoes"])
+        for fase, m in rn["obj"][c].items():
+            ft = FASE[fase]
+            mac[f"RedeTrocas{tag}{ft}"] = str(m["trocas_pa"])
+            mac[f"RedePassoZPA{tag}{ft}"] = f(m["passo_medio_z_pa"], 3)
+            mac[f"RedePassoZ{tag}{ft}"] = f(m["passo_medio_z"], 3)
+            mac[f"RedeAbst{tag}{ft}"] = pct(m["abstencoes"] / m["amostras"])
+            mac[f"RedeMuER{tag}{ft}"] = f(m["mu_er_medio"], 2)
+            mac[f"RedeZ{tag}{ft}"] = f(m["z_medio"], 2)
+            mac[f"RedeDct{tag}{ft}"] = f(m["dct_medio"], 2)
+            mac[f"RedeR{tag}{ft}"] = f(m["r_medio"], 2)
+            dom = next(iter(m["estados"]))
+            mac[f"RedeEstado{tag}{ft}"] = dom.replace("→", "\\to ").replace("⊤", "\\top").replace("⊥", "\\bot")
+            mac[f"RedeEstadoPct{tag}{ft}"] = pct(m["estados"][dom])
+    for fase, m in rn["pares"].items():
+        ft = FASE[fase]
+        mac[f"RedeAmostras{ft}"] = str(rn["obj"]["inconsistente"][fase]["amostras"])
+        for par, v in m.items():
+            mac[f"RedeParAbst{par}{ft}"] = pct(v["abstencoes"])
+            mac[f"RedeParT{par}{ft}"] = pct(v["t_fracao"])
+    for fase, m in rn["diagnostico"].items():
+        ft = FASE[fase]
+        for x, v in m.items():
+            mac[f"RedeBand{x}{ft}"] = pct(v["fracao_bandeira"])
+    at = rn["atrasos"]["inconsistente"]
+    for x, v in at.items():
+        for k, kk in (("bins_ate_bandeira", "Band"), ("bins_ate_suspeicao", "Susp"), ("bins_ate_abst_obj", "AbstObj"),
+                      ("bins_ate_abst_par", "AbstPar")):
+            if v[k] is not None:
+                mac[f"RedeAtraso{kk}{x}"] = str(v[k])
+                mac[f"RedeAtraso{kk}{x}Hor"] = hm(v[k])
+        mac[f"RedeBandCerta{x}"] = pct(v["bandeira_correta"])
+        mac[f"RedeBandErrada{x}"] = pct(v["bandeira_errada"])
+        mac[f"RedeSuspeito{x}"] = v["sensor_mais_suspeito"]
+    fa = rn["falso_acordo"]
+    mac["RedeFAAmostras"] = str(fa["amostras"])
+    mac["RedeFAPar"] = fa["par_dos_falhos"]
+    mac["RedeFAUltimo"] = fa["ultimo_sao"]
+    mac["RedeFAParT"] = pct(fa["par_falhos_t"])
+    mac["RedeFAParMuER"] = f(fa["par_falhos_mu_er"], 2)
+    mac["RedeFAObjAbst"] = pct(fa["obj_inconsistente_abst"])
+    mac["RedeFAObjT"] = pct(fa["obj_inconsistente_t"])
+    mac["RedeFAObjDct"] = f(fa["obj_inconsistente_dct"], 2)
+    mac["RedeFABandUltimo"] = pct(fa["bandeira_ultimo_sao"])
+    mac["RedeFABandFalhos"] = pct(fa["bandeira_falhos"])
+    mac["RedeTodosAmostras"] = str(fa["todos_saturados"]["amostras"])
+    mac["RedeTodosT"] = pct(fa["todos_saturados"]["obj_inconsistente_t"])
+    # caso de dois motes (Unisanta), para comparação
+    cr = json.loads((R / "caso_real.json").read_text(encoding="utf-8"))
+    da = cr["deriva_a"]
+    mac["DoisMotesBinsAbst"] = str(da["bins_ate_abstencao"]) if "bins_ate_abstencao" in da else str(da.get("bins", ""))
+    mac["DoisMotesDerivaBT"] = pct(cr["trechos"]["deriva_b"]["estados"].get("t", 0.0))
     linhas = ["% gerado por codigo/numeros_tex.py; não editar à mão"]
     for k, v in mac.items():
         assert k.isalpha(), k

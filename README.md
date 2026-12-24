@@ -56,7 +56,8 @@ python3 codigo/estudo_caso.py                    # resultados/estudo_caso.json e
                                                  #   de 500 execuções + sensibilidade em paralelo, ~15 s em 16 núcleos; `rapido` para testar)
 python3 codigo/dados_intel.py                    # baixa o Intel Lab (34 MB, dados/brutos/, fora do git) e grava dados/intel_motes.csv
 python3 codigo/caso_real.py                      # resultados/caso_real.json e serie_real.json (Tabela 4, Figura 5)
-uv run --no-project --with numpy --with matplotlib --with pymupdf python codigo/figuras.py   # [1 2 3 4 5 6]; a fig2 (pertinências)
+python3 codigo/rede_nos.py                      # rede de três motes -> resultados/rede_nos.json, serie_rede.json (E4)
+uv run --no-project --with numpy --with matplotlib --with pymupdf python codigo/figuras.py   # [1 ... 8] (+ en); a fig2 (pertinências)
                                                  #   é gerada mas não entra mais no artigo; no texto, fig3→Figura 2, fig4→3, fig5→4, fig6→5
 python3 codigo/gera_artigo.py                    # manuscrito/CAPet_ParaFuzzy_Unisanta.docx
 python3 codigo/word_pdf.py manuscrito/CAPet_ParaFuzzy_Unisanta.docx
@@ -144,6 +145,12 @@ resultados/    varredura.json, estudo_caso.json, serie.json
 - 23/12/2026: `planos/PLANO_Q1.md` ganhou a seção 6 (plano de ação): estratégia Unisanta agora + versão estendida em inglês
   para ESWA, tabela de revistas por faixa (Q1 a não indexadas), etapas E0–E8 com entregável e esforço (25–30 dias
   úteis) e tabela de acompanhamento.
+- 24/12/2026: plano de ação, etapa E4 (rede de nós). `codigo/rede_nos.py` monta três nós de par (motes 21/22/23) e
+  um nó-objetivo pelas regras de composição do ESWA 2023 (max/min dos mu_ER), com regra de diagnóstico por sensor;
+  os três motes falham em cascata (A, C, B). A rede atribui a primeira falha em 2–3 h; com dois falhos iguais a
+  regra culpa o são, e com três saturados há falso acordo total. Novos: `resultados/rede_nos.json`,
+  `resultados/serie_rede.json`, Figura 8 (`fig8_rede`, pt e en), macros `\nRede*` em `numeros_tex.py`, subseção
+  "Network of nodes" em `manuscrito_q1/main.tex` com topologia em TikZ (pacote `tikz` no preâmbulo).
 - 23/12/2026: plano de ação, etapa E2 (saída bidimensional). Achado: a escala linear de Z tem uma costura no lado
   de ⊥ (Z(0, D_ct) = 0 por P2 + P3; 30–44 % da metade inferior deslocada em mais de meio estado); a saída
   (Z_c, Z_ct) é a média vetorial dos estados no círculo que passa por t, ⊤, F e ⊥, com R (acordo) e Z_circ.
