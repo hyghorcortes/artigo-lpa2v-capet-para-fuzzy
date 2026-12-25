@@ -40,8 +40,8 @@ python3 -m codigo.experimentos.rede_nos
 python3 -m codigo.experimentos.saida_2d                                     # ~1 min
 ```
 
-Os arquivos de `resultados/` e `dados/` já estão no repositório: as figuras podem ser geradas sem rodar as
-simulações. As sementes estão fixadas no código: série de referência com semente 7 e Monte Carlo com sementes 1000 a
+Os arquivos de `resultados/` e `dados/` já estão no repositório, de modo que cada número do artigo pode ser
+conferido sem rodar as simulações. As sementes estão fixadas no código: série de referência com semente 7 e Monte Carlo com sementes 1000 a
 1499 (`estudo_caso.py`); `saida_2d.py` usa 200 execuções com a mesma convenção.
 
 ## Dados externos
