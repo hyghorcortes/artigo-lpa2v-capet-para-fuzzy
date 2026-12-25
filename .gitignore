@@ -1,41 +1,14 @@
-# LaTeX: arquivos gerados na compilação
-*.aux
-*.log
-*.out
-*.bbl
-*.blg
-*.toc
-*.lof
-*.lot
-*.fls
-*.fdb_latexmk
-*.synctex.gz
+# Só na cópia local: manuscrito (docx, PDF, figuras e scripts que os montam), figuras e planos de trabalho
+manuscrito/
+codigo/figuras/
+planos/
 
-# Word: arquivos de bloqueio temporários
-~$*
+# Dados brutos baixados pelos scripts de codigo/dados/ (34 MB + 10 MB)
+dados/*/brutos/
 
-# Sistema
+# Python e sistema
+__pycache__/
+.venv/
 *:Zone.Identifier
 .DS_Store
 Thumbs.db
-
-# Python
-__pycache__/
-.venv/
-
-# Capturas do navegador automatizado
-.playwright-mcp/
-
-# dados brutos baixados (Intel Lab 34 MB, UCI 10 MB): dados_intel.py e dados_gas.py baixam de novo
-dados/*/brutos/
-
-# planos de trabalho (só na cópia local)
-planos/
-*.spl
-
-# manuscrito (docx, PDF, figuras e os scripts que o montam): só na cópia local; o repositório público tem só o
-# código e os dados que reproduzem os resultados do artigo
-manuscrito/
-
-# scripts das figuras do artigo: só na cópia local
-codigo/figuras/
