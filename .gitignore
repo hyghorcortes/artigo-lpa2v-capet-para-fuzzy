@@ -23,13 +23,8 @@ Thumbs.db
 __pycache__/
 .venv/
 
-referencias/*.pdf
-
 # Capturas do navegador automatizado
 .playwright-mcp/
-
-referencias/origem/*
-!referencias/origem/LEIAME.md
 
 # dados brutos baixados (Intel Lab 34 MB, UCI 10 MB): dados_intel.py e dados_gas.py baixam de novo
 dados/*/brutos/
@@ -42,7 +37,6 @@ planos/
 # código e os dados que reproduzem os resultados do artigo)
 manuscrito/
 manuscrito_q1/
-referencias/
 codigo/gera_artigo.py
 codigo/docx_unisanta.py
 codigo/word_pdf.py
