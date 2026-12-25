@@ -24,6 +24,7 @@
  "trechos": {
   "normal": {
    "amostras": 659,
+   "alarmes_cusum": 89,
    "trocas_pa": 35,
    "trocas_dominante": 50,
    "passo_medio_z": 0.015409560050529675,
@@ -66,6 +67,7 @@
   },
   "aquecimento": {
    "amostras": 96,
+   "alarmes_cusum": 17,
    "trocas_pa": 2,
    "trocas_dominante": 1,
    "passo_medio_z": 0.003148132402162474,
@@ -103,6 +105,7 @@
   },
   "retorno": {
    "amostras": 41,
+   "alarmes_cusum": 12,
    "trocas_pa": 3,
    "trocas_dominante": 3,
    "passo_medio_z": 0.01704718535117259,
@@ -141,6 +144,7 @@
   },
   "deriva_a": {
    "amostras": 314,
+   "alarmes_cusum": 15,
    "trocas_pa": 5,
    "trocas_dominante": 6,
    "passo_medio_z": 0.0035105205803980166,
@@ -178,6 +182,7 @@
   },
   "saturado_a": {
    "amostras": 340,
+   "alarmes_cusum": 15,
    "trocas_pa": 3,
    "trocas_dominante": 4,
    "passo_medio_z": 0.0030954277057757516,
@@ -214,6 +219,7 @@
   },
   "deriva_b": {
    "amostras": 522,
+   "alarmes_cusum": 15,
    "trocas_pa": 0,
    "trocas_dominante": 1,
    "passo_medio_z": 0.00020311395711999003,
@@ -276,6 +282,7 @@
  },
  "total": {
   "amostras": 1972,
+  "alarmes_cusum": 163,
   "trocas_pa": 48,
   "trocas_dominante": 65,
   "passo_medio_z": 0.006818293896874709,

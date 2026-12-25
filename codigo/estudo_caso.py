@@ -16,7 +16,8 @@ Série de referência (450 amostras, Figura 4):
   420-449  sensor B morto (leitura 0 -> grau 0 -> lambda = 1)
 Cada sensor tem desvio de calibração fixo ~ N(0; 0,5 °C) e ruído ~ N(0; 0,3 °C) por amostra.
 
-Linhas de base: o Para-Fuzzy com valores de controle fixos em 0,5 (PF0), calculado sobre o mesmo (D_c, D_ct),
+Linhas de base: CUSUM bilateral de D_cr (valor de referência k = 1/24, limiar h = 1/12, alvo = média das 10
+amostras anteriores, reinício após o alarme; Page, 1954); o Para-Fuzzy com valores de controle fixos em 0,5 (PF0), calculado sobre o mesmo (D_c, D_ct),
 cujo valor único é Z_0; o grau de evidência resultante do próprio CAPet reescalado a [-1, 1], D_cr = 2 mu_ER - 1,
 que já é contínuo; e o para-analisador com histerese de k amostras (só troca de estado após k amostras
 consecutivas no novo estado), k = 3 e 5. No desvio súbito, a anotação fica parada e só a memória muda: o para-analisador troca
@@ -44,6 +45,7 @@ DESVIO_CAL, RUIDO, DERIVA, DESVIO_SUBITO = 0.5, 0.3, 0.25, 6.0
 N_A, S = 10, 0.1
 HISTERESES = (3, 5)          # k do para-analisador com histerese
 EWMA = 0.2                   # fator da média móvel exponencial sobre D_cr (linha de base com filtro)
+CUSUM_K, CUSUM_H, CUSUM_JANELA = 1.0 / 24.0, 1.0 / 12.0, 10   # CUSUM de D_cr: referência, limiar e janela do alvo
 LIMIAR = 1.0 / 12.0          # meio passo da escala de Z: variação que conta como "resposta" de Z e de D_cr
 TRECHOS = (("normal", 0, 100), ("subida", 100, 160), ("patamar", 160, 260), ("degrau", 260, 320),
            ("subito", 320, 360), ("deriva", 360, 420), ("morto", 420, 450))
@@ -82,14 +84,23 @@ def processa(pares, n_a=N_A, s_=S, alfa=0.0, extras=None):
     no = NoCPAetPF(n_a, s_, alfa=alfa)
     hist = {k: {"estado": None, "cand": None, "conta": 0} for k in HISTERESES}
     out, ew = [], None
+    cs_p = cs_n = 0.0
+    janela = []
     for t, (mu, mu2) in enumerate(pares):
         s = no.avalia(mu, mu2)
         pf0 = para_fuzzy(s.dc, s.dct, alfa=alfa)   # linha de base: Para-Fuzzy com V_c = V_ct = 0,5
         dcr = 2.0 * s.mu_er - 1.0
         ew = dcr if ew is None else ew + EWMA * (dcr - ew)
+        alvo = sum(janela) / len(janela) if janela else dcr      # CUSUM bilateral em torno da média recente
+        cs_p = max(0.0, cs_p + (dcr - alvo) - CUSUM_K)
+        cs_n = max(0.0, cs_n + (alvo - dcr) - CUSUM_K)
+        alarme = cs_p > CUSUM_H or cs_n > CUSUM_H
+        if alarme:
+            cs_p = cs_n = 0.0
+        janela = (janela + [dcr])[-CUSUM_JANELA:]
         linha = {"t": t, "mu": mu, "lam": 1.0 - mu2, "dc": s.dc, "dct": s.dct,
                  "e": s.e, "m_aj": s.m_aj, "abst": s.abstencao, "mu_er": s.mu_er, "dcr": dcr, "dcr_ewma": ew,
-                 "estado": s.estado, "z_pa": s.z_pa, "z": s.z, "dominantes": s.dominantes,
+                 "estado": s.estado, "z_pa": s.z_pa, "z": s.z, "dominantes": s.dominantes, "alarme_cusum": alarme,
                  "z0": pf0["z"], "dominantes0": pf0["dominantes"],
                  "ativacoes": {k: round(v, 4) for k, v in s.ativacoes.items()}}
         if extras:
@@ -142,6 +153,7 @@ def metricas(linhas):
     for e in est:
         dist[e] = dist.get(e, 0) + 1
     return {"amostras": len(linhas),
+            "alarmes_cusum": sum(1 for x in linhas if x["alarme_cusum"]),
             "trocas_pa": sum(1 for a, b in zip(est, est[1:]) if a != b),
             "trocas_dominante": sum(1 for a, b in zip(dom, dom[1:]) if a != b),
             "passo_medio_z": sum(dz) / len(dz), "passo_medio_z0": sum(dz0) / len(dz0),
@@ -170,7 +182,8 @@ def subito(serie, i=320, f=360):
     atrasos = {"pa": next((x["t"] - i for x in tr if x["estado"] != antes["estado"]), None),
                "z": next((x["t"] - i for x in tr if abs(x["z"] - antes["z"]) > LIMIAR), None),
                "dcr": next((x["t"] - i for x in tr if abs(x["dcr"] - antes["dcr"]) > LIMIAR), None),
-               "dcr_ewma": next((x["t"] - i for x in tr if abs(x["dcr_ewma"] - antes["dcr_ewma"]) > LIMIAR), None)}
+               "dcr_ewma": next((x["t"] - i for x in tr if abs(x["dcr_ewma"] - antes["dcr_ewma"]) > LIMIAR), None),
+               "cusum": next((x["t"] - i for x in tr if x["alarme_cusum"]), None)}
     for kh in HISTERESES:
         atrasos[f"pa_h{kh}"] = next((x["t"] - i for x in tr if x[f"estado_h{kh}"] != antes[f"estado_h{kh}"]), None)
     return {"inicio": i, "fim": f, "estados_pa": list(dict.fromkeys(est)), "t_troca_pa": t_troca,
@@ -217,14 +230,15 @@ def sensibilidade(execucoes=100):
     return out
 
 
-CHAVES_MC = ("trocas_pa", "trocas_pa_h3", "trocas_pa_h5", "trocas_dominante", "passo_medio_z_pa", "passo_medio_z",
+CHAVES_MC = ("trocas_pa", "trocas_pa_h3", "trocas_pa_h5", "trocas_dominante", "alarmes_cusum", "passo_medio_z_pa", "passo_medio_z",
              "passo_medio_z0", "passo_medio_dcr", "passo_medio_dcr_ewma", "dif_z_z0_media", "abstencoes")
 
 
 def _media_dp(valores):
     n = len(valores)
     m = sum(valores) / n
-    return {"media": m, "dp": (sum((v - m) ** 2 for v in valores) / (n - 1)) ** 0.5 if n > 1 else 0.0}
+    dp = (sum((v - m) ** 2 for v in valores) / (n - 1)) ** 0.5 if n > 1 else 0.0
+    return {"media": m, "dp": dp, "ic95": 1.96 * dp / n ** 0.5}        # ic95: semilargura do intervalo de 95 % da média
 
 
 def _mc_uma(args):

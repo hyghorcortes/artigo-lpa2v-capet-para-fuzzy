@@ -10,9 +10,11 @@ centrado sobre um fio. Rodapé com o número da página e a linha "Copyright © 
 
 Equações: equações nativas do Word (OMML), a partir de um subconjunto de LaTeX (o conversor é o do repositório
 ~/artigo-lpa2v-para-extrator, codigo/docx_sjee.py, com alguns símbolos a mais).
-Marcação nos textos:  **negrito**  *itálico*  $matemática$  ^{sobrescrito}  _{subscrito}  __revisão__.
+Marcação nos textos:  **negrito**  *itálico*  $matemática$  ^{sobrescrito}  _{subscrito}  __revisão__  [[texto revisto]]
+(azul e sublinhado, aceita marcação interna; desligado com a variável de ambiente SEM_MARCA=1).
 Só a biblioteca padrão.
 """
+import os
 import re
 import struct
 from pathlib import Path
@@ -174,7 +176,10 @@ def omml(tex):
 
 
 # ---------------- texto ----------------
-def _r(texto, b=False, i=False, sup=False, sub=False, rev=False, tam=None, fonte=None):
+MARCAR = os.environ.get("SEM_MARCA") is None
+
+
+def _r(texto, b=False, i=False, sup=False, sub=False, rev=False, tam=None, fonte=None, azul=False):
     if not texto:
         return ""
     pr = ""
@@ -182,6 +187,7 @@ def _r(texto, b=False, i=False, sup=False, sub=False, rev=False, tam=None, fonte
         pr += f'<w:rFonts w:ascii="{fonte}" w:hAnsi="{fonte}" w:cs="{fonte}"/>'
     pr += ("<w:b/>" if b else "") + ("<w:i/>" if i else "")
     pr += '<w:color w:val="C00000"/><w:u w:val="single"/>' if rev else ""
+    pr += '<w:color w:val="0000FF"/><w:u w:val="single"/>' if (azul and MARCAR) else ""
     pr += f'<w:sz w:val="{tam}"/><w:szCs w:val="{tam}"/>' if tam else ""
     pr += '<w:vertAlign w:val="superscript"/>' if sup else ('<w:vertAlign w:val="subscript"/>' if sub else "")
     pr = f"<w:rPr>{pr}</w:rPr>" if pr else ""
@@ -190,29 +196,32 @@ def _r(texto, b=False, i=False, sup=False, sub=False, rev=False, tam=None, fonte
     return f"<w:r>{pr}{corpo}</w:r>"
 
 
-_TOKENS = re.compile(r"(\$[^$]+\$|__[^_]+__|\*\*[^*]+\*\*|\*[^*]+\*|\^\{[^}]*\}|_\{[^}]*\})")
+_TOKENS = re.compile(r"(\[\[.*?\]\]|\$[^$]+\$|__[^_]+__|\*\*[^*]+\*\*|\*[^*]+\*|\^\{[^}]*\}|_\{[^}]*\})")
 
 
-def runs(marcado, b=False, i=False, tam=None):
-    """Converte **negrito**, *itálico*, $matemática$, ^{sup} e _{sub} em runs; b, i e tam valem para todos."""
+def runs(marcado, b=False, i=False, tam=None, azul=False):
+    """Converte **negrito**, *itálico*, $matemática$, ^{sup}, _{sub} e [[revisto]] em runs; b, i, tam e azul valem
+    para todos."""
     out = []
     for tok in _TOKENS.split(marcado):
         if not tok:
             continue
-        if tok.startswith("$") and len(tok) > 1:
+        if tok.startswith("[[") and tok.endswith("]]"):
+            out.append(runs(tok[2:-2], b=b, i=i, tam=tam, azul=True))
+        elif tok.startswith("$") and len(tok) > 1:
             out.append(omml(tok[1:-1]))
         elif tok.startswith("__") and len(tok) > 4:
-            out.append(_r(tok[2:-2], b=b, i=i, rev=True, tam=tam))
+            out.append(_r(tok[2:-2], b=b, i=i, rev=True, tam=tam, azul=azul))
         elif tok.startswith("**"):
-            out.append(runs(tok[2:-2], b=True, i=i, tam=tam))
+            out.append(runs(tok[2:-2], b=True, i=i, tam=tam, azul=azul))
         elif tok.startswith("*") and len(tok) > 1:
-            out.append(runs(tok[1:-1], b=b, i=True, tam=tam))
+            out.append(runs(tok[1:-1], b=b, i=True, tam=tam, azul=azul))
         elif tok.startswith("^{"):
-            out.append(_r(tok[2:-1], b=b, i=i, sup=True, tam=tam))
+            out.append(_r(tok[2:-1], b=b, i=i, sup=True, tam=tam, azul=azul))
         elif tok.startswith("_{"):
-            out.append(_r(tok[2:-1], b=b, i=i, sub=True, tam=tam))
+            out.append(_r(tok[2:-1], b=b, i=i, sub=True, tam=tam, azul=azul))
         else:
-            out.append(_r(tok, b=b, i=i, tam=tam))
+            out.append(_r(tok, b=b, i=i, tam=tam, azul=azul))
     return "".join(out)
 
 
@@ -519,8 +528,9 @@ class Documento:
     def figura(self, caminho_png, n, legenda_marcada, largura_total=False, largura_cm=None):
         larg = LARG_TEXTO if largura_total else LARG_COL
         larg_cm = largura_cm or (larg - 2 * 85) / CM - 0.05
-        self.add(caixa(self.imagem(caminho_png, larg_cm) + legenda("Figura", n, legenda_marcada), larg),
-                 p("CorpoSemRecuo", "", '<w:spacing w:after="60"/>'))
+        # sem moldura, como as figuras do livro IARAP: imagem centrada, presa à legenda por keepNext
+        img = self.imagem(caminho_png, larg_cm).replace('<w:pStyle w:val="Figura"/>', '<w:pStyle w:val="Figura"/><w:keepNext/>')
+        self.add(img + legenda("Figura", n, legenda_marcada), p("CorpoSemRecuo", "", '<w:spacing w:after="60"/>'))
 
     def salva(self, destino, autores_cabecalho, revista, ano, titulo="", autor="", logo=None):
         cabeca = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'

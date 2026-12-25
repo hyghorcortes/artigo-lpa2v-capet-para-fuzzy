@@ -1,0 +1,44 @@
+% Seção 3 (Background) do manuscrito estendido: tradução e adaptação da Seção 2 da versão Unisanta
+% (codigo/gera_artigo.py). Números via numeros_metodo.tex (codigo/numeros_metodo_tex.py).
+% Para usar: no main.tex, substituir o corpo da \section{Background} por \input{sec_background}.
+
+\subsection{Paraconsistent annotated logic with two-valued annotation}\label{sec:pal2v}
+
+In PAL2v a proposition is annotated by a pair $(\mu, \lambda)$ of a favourable and an unfavourable degree of evidence, independent of each other and both in $[0, 1]$ \cite{dacosta1974,dacosta1991,abe2015,livro2010}. The annotation is analysed through the degree of certainty and the degree of contradiction \cite{livro2010,jilsa2012},
+\begin{equation}
+  \Dc = \mu - \lambda, \qquad \Dct = \mu + \lambda - 1,
+  \label{eq:dc}
+\end{equation}
+both in $[-1, 1]$. The point $(\Dc, \Dct)$ lies in the lattice $|\Dc| + |\Dct| \le 1$, whose four vertices are the extreme logical states: true ($t$) at $\Dc = 1$, false ($F$) at $\Dc = -1$, inconsistent ($\T$) at $\Dct = 1$ and indeterminate ($\B$) at $\Dct = -1$ \cite{belnap1977,abe2015}. The \PA{} compares $\Dc$ with the control values $\pm\Vc$ and $\Dct$ with $\pm\Vct$: outside the limits the state is one of the four extremes; inside, it is one of eight non-extreme states, named by region and by tendency (for instance $\Q{t}{\T}$, quasi-true tending to inconsistent), the tendency being decided by comparing $|\Dc|$ with $|\Dct|$ rescaled by the control values. In the classical \PA, $\Vc = \Vct = 0.5$. Its output is the discrete state: an annotation that oscillates about a limit changes state at every sample.
+
+\subsection{The CAPet node}\label{sec:capet}
+
+The CAPet \cite{cortes2023,tese2023} receives the annotation $(\mu, \lambda)$ and computes the quality of the evidence,
+\begin{equation}
+  e = |\mu - \lambda| = |\Dc| .
+  \label{eq:e}
+\end{equation}
+The node keeps the last $n_a$ values of $e$ in a window $W$ initialised at $0.5$, and an annotation enters the window only when $e > 0.5$. The window mean $m_e$ receives a conservative adjustment given by the sensitivity $s$,
+\begin{equation}
+  \madj = \max(m_e - s,\; 0.5),
+  \label{eq:madj}
+\end{equation}
+and $\madj$, between $0.5$ and $1 - s$, is the cutting height of the cube. With the distance to the nearest certainty state and the evidence interval,
+\begin{equation}
+  d = \sqrt{(1 - |\Dc|)^2 + \Dct^2}, \qquad \varphi_E = 1 - |\Dct| ,
+  \label{eq:d}
+\end{equation}
+the output of the node is
+\begin{equation}
+  \mu_{ER} =
+  \begin{cases}
+    0.5, & \varphi_E \le \madj \text{ or } d > 1, \\[2pt]
+    \dfrac{\Dcr + 1}{2}, & \text{otherwise},
+  \end{cases}
+  \label{eq:muer}
+\end{equation}
+with $\Dcr = 1 - d$ if $\Dc > 0$, $d - 1$ if $\Dc < 0$ and $0$ if $\Dc = 0$; $\mu_{ER}$ is the resulting degree of evidence and $\Dcr$ its rescaled form in $[-1, 1]$. The first case is the abstention: the annotation does not support a conclusion on the active lattice. Outside the abstention region the annotation is classified by a \PA{} with $\Vc = \madj$ and $\Vct = 1 - \madj$. With the memory in its initial state the lattice is the classical one; as the memory fills with good-quality evidence, the region of the certainty states shrinks and that of the contradiction states grows. Throughout this paper $n_a = \nMetNa$ and $s = \nMetS$, the values of the code published with \cite{cortes2023}.
+
+\subsection{The Para-Fuzzy block}\label{sec:parafuzzy}
+
+The Para-Fuzzy method \cite{parafuzzy2009} starts from the same point $(\Dc, \Dct)$ and discards the comparison stage of the \PA. Each axis receives six triangular membership functions \cite{zadeh1965}: on the certainty axis $F$, $\mathrm{Q}F$ (quasi-false), $\RC{F}$ and $\RC{t}$ (common region tending to false and to true), $\mathrm{Q}t$ and $t$, with peaks at $-1$, $-1/2$, $-1/4$, $1/4$, $1/2$ and $1$; on the contradiction axis $\B$, $\mathrm{Q}\B$, $\RC{\B}$, $\RC{\T}$, $\mathrm{Q}\T$ and $\T$, with the same peaks. The peaks $\pm 1/2$ are the control values of the classical \PA. A two-input IF--THEN rule base \cite{mamdani1975}, with AND as minimum and OR as maximum, maps each combination of terms to one of the twelve states (Table~\ref{tab:regras} in Section~\ref{sec:method}). The twelve states are arranged in cyclic order on an output scale $Z \in [-1, 1]$, with $\B$ at both ends, $F$ at $-1/2$, $\T$ at $0$ and $t$ at $1/2$, and each state has an output triangle of half-width $1/6$ centred at its position. Centre-of-gravity defuzzification of the rule contributions \cite{mendel1995,ross2010} yields the single value $Z$, which reports the proximity to the four extreme states and varies continuously across the lattice. The method was applied to the diagnosis of data-network equipment, with the evidence produced by independent fuzzy blocks \cite{eswa2022}.

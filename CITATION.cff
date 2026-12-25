@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this code or data, please cite the article below and this repository."
+title: "CAPet-PF: cubic paraconsistent analyser with a Para-Fuzzy decision stage (code and data)"
+type: software
+authors:
+  - family-names: "Côrtes"
+    given-names: "Hyghor Miranda"
+repository-code: "https://github.com/hyghorcortes/artigo-lpa2v-capet-para-fuzzy"
+license: "TODO: escolher (MIT ou Apache-2.0 para o código; CC-BY-4.0 para dados derivados)"
+version: "0.1.0"
+date-released: "2026-12-24"
+preferred-citation:
+  type: article
+  title: "Cubic paraconsistent analysers with a Para-Fuzzy decision stage: continuous, contradiction-aware readout of redundant sensor evidence"
+  authors:
+    - family-names: "Côrtes"
+      given-names: "Hyghor Miranda"
+  journal: "submitted"
+  year: 2026

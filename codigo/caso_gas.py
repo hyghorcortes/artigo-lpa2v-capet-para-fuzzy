@@ -8,6 +8,14 @@ réplica B dá lambda = 1 − grau_B. As medições entram na ordem dos lotes (m
 arquivo (a cronologia interna não é publicada). Mesmo nó e mesmas linhas de base do estudo sintético
 (estudo_caso.processa) e saída bidimensional (saida_2d.completa).
 
+Detecção de deriva: a amostra tem "falha" quando ao menos uma réplica erra grau_v em mais de tau (0,2; também 0,15
+e 0,3). Pontuações contínuas, com área sob a curva ROC (AUC, estatística de Mann–Whitney): |D_ct| (resíduo cru
+entre as réplicas, pois D_ct = grau_A − grau_B), EWMA de |D_ct|, CUSUM de |D_ct| (k = 0,05, sem reinício) e |Z_ct| (componente de contradição da saída 2D,
+que já traz o limiar adaptativo m_e_adj). Pontos de operação, com precisão, revocação e F1: abstenção do CAPet
+(|D_ct| >= 1 − m_e_adj, adaptativo), o limiar fixo |D_ct| > 0,5 (o mesmo com m_e_adj = 0,5) e o melhor limiar fixo
+possível (oráculo). A deriva em modo comum (as duas réplicas erram juntas, lote 4) é invisível a qualquer método
+de redundância; por isso a sensibilidade inclui pares heterogêneos (modelos diferentes calibrados à mesma verdade).
+
 Por lote: erro absoluto médio (EAM) em relação a grau_v de grau_A, grau_B, da média (A + B)/2 e de mu_ER; fração
 de abstenção; contradição média D_ct e |D_ct|; trocas de estado por 100 amostras (PA, PA com histerese, estado
 dominante); passo médio de Z, Z_PA e D_cr; Z_ct médio e R. Caso principal: réplicas s1 e s2 (grupo 1); sensibilidade:
@@ -119,20 +127,90 @@ def resumo(serie):
                       "abstencoes": tot["abstencoes"]}}
 
 
+TAUS = (0.15, 0.2, 0.3)
+
+
+def auc(pos, neg):
+    """Área sob a curva ROC pela estatística de Mann–Whitney (empates contam meio)."""
+    if not pos or not neg:
+        return None
+    tudo = sorted([(v, 1) for v in pos] + [(v, 0) for v in neg])
+    soma, i = 0.0, 0
+    while i < len(tudo):
+        j = i
+        while j < len(tudo) and tudo[j][0] == tudo[i][0]:
+            j += 1
+        posto = (i + 1 + j) / 2.0                  # posto médio do bloco de empates (1-based)
+        soma += posto * sum(1 for k in range(i, j) if tudo[k][1] == 1)
+        i = j
+    n1, n0 = len(pos), len(neg)
+    return (soma - n1 * (n1 + 1) / 2.0) / (n1 * n0)
+
+
+def prf(alarme, falha):
+    tp = sum(1 for a, f in zip(alarme, falha) if a and f)
+    fp = sum(1 for a, f in zip(alarme, falha) if a and not f)
+    fn = sum(1 for a, f in zip(alarme, falha) if not a and f)
+    p = tp / (tp + fp) if tp + fp else 0.0
+    r = tp / (tp + fn) if tp + fn else 0.0
+    return {"precisao": p, "revocacao": r, "f1": 2 * p * r / (p + r) if p + r else 0.0,
+            "taxa_alarme": sum(1 for a in alarme if a) / len(alarme)}
+
+
+def deteccao(serie, tau=0.2, ewma=0.2, k_cusum=0.05):
+    falha = [abs(x["grau_a"] - x["grau_v"]) > tau or abs(x["grau_b"] - x["grau_v"]) > tau for x in serie]
+    dct = [abs(x["dct"]) for x in serie]
+    ew, e = [], None
+    for v in dct:
+        e = v if e is None else e + ewma * (v - e)
+        ew.append(e)
+    zct = [abs(x["zct"]) for x in serie]
+    cs, c = [], 0.0                                   # CUSUM unilateral de |D_ct| com valor de referência k_cusum, sem reinício
+    for v in dct:
+        c = max(0.0, c + v - k_cusum)
+        cs.append(c)
+    out = {"tau": tau, "fracao_falha": sum(falha) / len(falha), "k_cusum": k_cusum, "auc": {}}
+    for nome, sc in (("dct_abs", dct), ("dct_abs_ewma", ew), ("dct_cusum", cs), ("zct_abs", zct)):
+        out["auc"][nome] = auc([v for v, f in zip(sc, falha) if f], [v for v, f in zip(sc, falha) if not f])
+    out["operacao"] = {"abstencao": prf([x["abst"] for x in serie], falha),
+                       "dct_fixo_0_5": prf([v > 0.5 for v in dct], falha)}
+    melhor = max(((prf([v > th for v in dct], falha), th) for th in sorted(set(round(v, 2) for v in dct))), key=lambda q: q[0]["f1"])
+    out["operacao"]["dct_oraculo"] = {**melhor[0], "limiar": melhor[1]}
+    melhor = max(((prf([v > th for v in zct], falha), th) for th in sorted(set(round(v, 2) for v in zct))), key=lambda q: q[0]["f1"])
+    out["operacao"]["zct_oraculo"] = {**melhor[0], "limiar": melhor[1]}
+    # por lote: fração de falha e de abstenção
+    out["por_lote"] = {}
+    for lote in sorted({x["lote"] for x in serie}):
+        idx = [i for i, x in enumerate(serie) if x["lote"] == lote]
+        out["por_lote"][str(lote)] = {"fracao_falha": sum(falha[i] for i in idx) / len(idx),
+                                      "falha_comum": sum(1 for i in idx if abs(serie[i]["grau_a"] - serie[i]["grau_v"]) > tau
+                                                         and abs(serie[i]["grau_b"] - serie[i]["grau_v"]) > tau
+                                                         and abs(serie[i]["dct"]) <= tau) / len(idx),
+                                      "fracao_abstencao": sum(serie[i]["abst"] for i in idx) / len(idx)}
+    return out
+
+
 def main():
     linhas = carrega()
     serie, cal = serie_par(linhas)
     res = {"parametros": {"gas": GAS, "ppm_min": PPM_MIN, "ppm_max": PPM_MAX, "par": PAR, "amostras": len(serie),
                           "n_a": 10, "s": 0.1, "calibracao": cal},
-           "lotes": por_lote(serie), "resumo": resumo(serie)}
+           "lotes": por_lote(serie), "resumo": resumo(serie),
+           "deteccao": {str(t): deteccao(serie, t) for t in TAUS}}
     # sensibilidade: outros pares do grupo 1, um par de cada grupo, e a rampa da verdade deslocada
     res["sensibilidade_pares"] = []
     pares = [(a, b) for g in GRUPOS.values() for i, a in enumerate(g) for b in g[i + 1:] if g is GRUPOS[1]]
     pares += [(GRUPOS[g][0], GRUPOS[g][1]) for g in (2, 3, 4)]
+    pares += [("s1", "s3"), ("s1", "s5"), ("s1", "s7"), ("s3", "s5")]          # heterogêneos: modelos diferentes
     for par in pares:
         s2, _ = serie_par(linhas, par)
         r2 = resumo(s2)
+        d2 = deteccao(s2)
         res["sensibilidade_pares"].append({"par": par, "grupo": next(g for g, v in GRUPOS.items() if par[0] in v),
+                                           "heterogeneo": not any(par[0] in v and par[1] in v for v in GRUPOS.values()),
+                                           "auc_dct": d2["auc"]["dct_abs"], "auc_zct": d2["auc"]["zct_abs"],
+                                           "f1_abstencao": d2["operacao"]["abstencao"]["f1"], "f1_oraculo": d2["operacao"]["dct_oraculo"]["f1"],
+                                           "fracao_falha": d2["fracao_falha"],
                                            "eam_media_fim": r2["lotes_6_10"]["eam_media"], "eam_mu_er_fim": r2["lotes_6_10"]["eam_mu_er"],
                                            "eam_media_inicio": r2["lote_1"]["eam_media"],
                                            "abstencao_inicio": r2["lote_1"]["fracao_abstencao"], "abstencao_fim": r2["lotes_6_10"]["fracao_abstencao"],
@@ -158,6 +236,11 @@ def main():
               f"m_aj {L['m_aj_medio']:.2f} | trocas/100 PA {L['trocas_pa_100']:.1f} h3 {L['trocas_pa_h3_100']:.1f} dom {L['trocas_dominante_100']:.1f} "
               f"| passo Z {L['passo_medio_z']:.3f} Zpa {L['passo_medio_z_pa']:.3f} Dcr {L['passo_medio_dcr']:.3f} | Zct {L['zct_medio']:+.2f} R {L['r_medio']:.2f}")
     print("resumo", json.dumps(res["resumo"], indent=0)[:900])
+    for t, d in res["deteccao"].items():
+        print(f"tau {t}: falha {d['fracao_falha']:.2f} AUC", {k: round(v, 3) for k, v in d["auc"].items()},
+              {k: {kk: round(vv, 2) for kk, vv in v.items()} for k, v in d["operacao"].items()})
+        print("   por lote", {k: (round(v["fracao_falha"], 2), round(v["falha_comum"], 2), round(v["fracao_abstencao"], 2)) for k, v in d["por_lote"].items()})
+    print("desloca por lote", {k: round(v["fracao_z_desloca"], 2) for k, v in res["lotes"].items()})
     for q in res["sensibilidade_pares"]:
         print("par", q["par"], {k: round(v, 3) for k, v in q.items() if isinstance(v, float)})
     for q in res["sensibilidade_rampa"]:

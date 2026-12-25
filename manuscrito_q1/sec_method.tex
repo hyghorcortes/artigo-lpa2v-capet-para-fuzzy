@@ -1,0 +1,142 @@
+% Seção 4.1–4.3 (The CAPet-PF node) do manuscrito estendido: tradução e adaptação da Seção 3 da versão Unisanta
+% (codigo/gera_artigo.py). Números via numeros_metodo.tex (codigo/numeros_metodo_tex.py).
+% Para usar: no main.tex, substituir as três subseções "To be written" da \section{The CAPet-PF node} por
+% \input{sec_method}; a Seção 4.4 (\label{sec:2d}) cita "Property~2" e "Property~3", que aqui são a antissimetria e a
+% continuidade, nesta ordem. Figuras 1 e 2 ainda em português (fig1_capet_pf, fig2_pertinencia em ../manuscrito/figuras).
+
+\subsection{Replacing the \PA}\label{sec:estrutura}
+
+The CAPet-PF keeps the evidence filter, the abstention rule and the resulting degree of evidence of the CAPet and replaces its \PA{} with the Para-Fuzzy block (Fig.~\ref{fig:cadeia}). The link between the two parts lies in the control values: the membership functions of the certainty axis use $\Vc = \madj$ and those of the contradiction axis use $\Vct = 1 - \madj$, exactly the control values that the \PA{} of the CAPet would use. The output of the node has two parts: the resulting degree of evidence $\mu_{ER}$ with the abstention flag, as in the CAPet, and the single value $Z$ with the activations of the twelve states, as in the Para-Fuzzy block.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{fig1_capet_pf}
+  \caption{Processing chain of the CAPet-PF node: the blocks of the CAPet (top) and the Para-Fuzzy block (grey panel) in place of the original \PA{} (dashed). The cutting height $\madj$ decides the abstention and shifts the control values, shown for $\madj = 0.5$ (solid) and $0.8$ (dashed).}
+  \label{fig:cadeia}
+\end{figure}
+
+\paragraph{Fuzzification with adaptive control values}
+A triangular function with feet at $a$ and $c$ and vertex at $b$ is
+\begin{equation}
+  T(x; a, b, c) = \max\!\left(0,\; \min\!\left(\frac{x - a}{b - a},\, \frac{c - x}{c - b}\right)\right),
+  \label{eq:tri}
+\end{equation}
+with a half-triangle (a plateau beyond the extreme) when $a = b$ or $b = c$. For an axis with control value $V$, the three terms of the negative side are
+\begin{equation}
+  (-1, -1, -V), \qquad (-1, -V, 0), \qquad \left(-V, -\tfrac{V}{2}, \tfrac{V}{2}\right),
+  \label{eq:termos}
+\end{equation}
+and the three of the positive side are their mirror images, $(-V/2, V/2, V)$, $(0, V, 1)$ and $(V, 1, 1)$; the peaks sit at $-1$, $-V$, $-V/2$, $V/2$, $V$ and $1$ (Fig.~\ref{fig:pertinencia}). With $V = 0.5$ the peaks are those of the original Para-Fuzzy block. The inner foot of the Q terms sits at the origin, as in the implementation of \cite{eswa2022}, and not at $V/2$ as in the original design, for the reason given by Lemma~\ref{lem:cobertura} below. With the memory full, the certainty terms concentrate near $\pm 1$ and the contradiction terms near the origin, so that a small contradiction already activates $\mathrm{Q}\T$ or $\T$, just as in the CAPet a small contradiction already leaves the region of the certainty states.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.62\textwidth]{fig2_pertinencia}
+  \caption{Membership functions of the two axes of the Para-Fuzzy block for $\madj = 0.5$ (solid, $\Vc = \Vct = 0.5$) and $\madj = 0.8$ (dashed, $\Vc = 0.8$, $\Vct = 0.2$): (a) certainty axis, (b) contradiction axis. The control values $\pm V$ are marked below each axis.}
+  \label{fig:pertinencia}
+\end{figure}
+
+\paragraph{Rules, output and algorithm}
+The rule base is that of the Para-Fuzzy method, unchanged (Table~\ref{tab:regras}). The activation of each state $k$ is the maximum, over the rules that conclude $k$, of the minimum between the memberships of the two terms of the rule,
+\begin{equation}
+  a_k = \max_{(i, j) \to k}\; \min\!\big(\mu_i(\Dc),\; \mu_j(\Dct)\big),
+  \label{eq:ativ}
+\end{equation}
+and the single value is the centre of gravity of the contributions, the weight of each state being the area of its output triangle cut at height $a_k$ \cite{ross2010},
+\begin{equation}
+  Z = \frac{\sum_k a_k (2 - a_k)\, Z_k}{\sum_k a_k (2 - a_k)} ,
+  \label{eq:z}
+\end{equation}
+where $Z_k$ is the position of the state on the cyclic scale, Eq.~\eqref{eq:ciclo} of Section~\ref{sec:2d}: $\B$ at $\pm 1$, $F$ at $-1/2$, $\T$ at $0$, $t$ at $1/2$ and the non-extreme states every $1/6$ between them. Since $\B$ occupies both ends, its contribution enters at the end of the side on which the annotation lies, $Z_{\B} = \operatorname{sign}(\Dc)$. The states of largest activation are called dominant; ties are reported together, as in \cite{eswa2022}. Algorithm~\ref{alg:capetpf} gathers the procedure for one annotation; its cost is a fixed number of comparisons and products per sample, independent of $n_a$ except for the window mean.
+
+\begin{table}[t]
+  \centering
+  \caption{Rule base of the Para-Fuzzy method \cite{parafuzzy2009}. Rows: terms of $\Dct$, from $\T$ to $\B$; columns: terms of $\Dc$, from $F$ to $t$; cell: concluded state ($\Q{X}{Y}$: state $X$ tending to $Y$). --: combination without a defined situation.}
+  \label{tab:regras}
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}l cccccc@{}}
+    \toprule
+    $\Dct \backslash \Dc$ & $F$ & $\mathrm{Q}F$ & $\RC{F}$ & $\RC{t}$ & $\mathrm{Q}t$ & $t$ \\
+    \midrule
+    $\T$            & --  & --            & $\T$          & $\T$          & --            & --  \\
+    $\mathrm{Q}\T$  & --  & $\Q{F}{\T}$   & $\Q{\T}{F}$   & $\Q{\T}{t}$   & $\Q{t}{\T}$   & --  \\
+    $\RC{\T}$       & $F$ & $\Q{F}{\T}$   & --            & --            & $\Q{t}{\T}$   & $t$ \\
+    $\RC{\B}$       & $F$ & $\Q{F}{\B}$   & --            & --            & $\Q{t}{\B}$   & $t$ \\
+    $\mathrm{Q}\B$  & --  & $\Q{F}{\B}$   & $\Q{\B}{F}$   & $\Q{\B}{t}$   & $\Q{t}{\B}$   & --  \\
+    $\B$            & --  & --            & $\B$          & $\B$          & --            & --  \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% Algoritmo como bloco não flutuante com contador próprio (o preâmbulo não carrega algorithm2e).
+\newcounter{algorithm}
+\begin{center}
+\begin{minipage}{\textwidth}
+  \refstepcounter{algorithm}\label{alg:capetpf}
+  \small
+  \noindent\textbf{Algorithm~\thealgorithm.} CAPet-PF for one annotation. Input: annotation $(\mu, \lambda)$; window $W$ of the node with $n_a$ values ($0.5$ at the start); sensitivity $s$. Output: $\mu_{ER}$ and abstention flag (as in the CAPet); activations $a_k$, dominant states and single value $Z$ (Para-Fuzzy); updated $W$.\par\vspace{3pt}
+  \begin{tabular}{@{}r p{0.93\textwidth}@{}}
+    \toprule
+    1 & $e \leftarrow |\mu - \lambda|$; \textbf{if} $e > 0.5$ \textbf{then} drop the oldest value of $W$ and append $e$ \\
+    2 & $\madj \leftarrow \max(\operatorname{mean}(W) - s,\; 0.5)$ \\
+    3 & $\Dc \leftarrow \mu - \lambda$; $\Dct \leftarrow \mu + \lambda - 1$; $d$ and $\varphi_E$ by Eq.~\eqref{eq:d} \\
+    4 & \textbf{if} $\varphi_E \le \madj$ \textbf{or} $d > 1$ \textbf{then} abstention, $\mu_{ER} \leftarrow 0.5$ \textbf{else} $\mu_{ER}$ by Eq.~\eqref{eq:muer} \\
+    5 & $\Vc \leftarrow \madj$; $\Vct \leftarrow 1 - \madj$ \\
+    6 & memberships of $\Dc$ in the six terms of Eq.~\eqref{eq:termos} with $\Vc$; of $\Dct$, with $\Vct$ \\
+    7 & \textbf{for each} cell $(i, j) \to k$ of Table~\ref{tab:regras}: $a_k \leftarrow \max\big(a_k,\; \min(\mu_i(\Dc), \mu_j(\Dct))\big)$ \\
+    8 & $Z$ by Eq.~\eqref{eq:z}, with $Z_{\B} = \operatorname{sign}(\Dc)$; dominant $\leftarrow$ states with maximal $a_k$ \\
+    9 & \textbf{return} $\mu_{ER}$, abstention, $\{a_k\}$, dominant, $Z$ and $W$ \\
+    \bottomrule
+  \end{tabular}
+\end{minipage}
+\end{center}
+
+\subsection{Coverage lemma and the foot of the Q terms}\label{sec:cobertura}
+
+In the original design of the Para-Fuzzy block the inner foot of each Q term sits at $V/2$, halfway between the origin and the control value, so that the two Q terms and the two RC terms of an axis form a regular partition. That choice leaves a hole in the rule base.
+
+\begin{lemma}[Coverage]\label{lem:cobertura}
+Let the inner foot of the Q terms sit at $\alpha V$, with $0 \le \alpha \le 1/2$, on both axes. The annotations of the rectangle $|\Dc| < \alpha \Vc$, $|\Dct| < \alpha \Vct$ activate only RC terms, whose combinations Table~\ref{tab:regras} leaves without a defined situation, and the block fires no rule on a fraction $2\alpha^2 \Vc \Vct$ of the area of the lattice; outside that rectangle at least one rule fires. Only $\alpha = 0$ makes the fraction vanish.
+\end{lemma}
+
+\begin{proof}
+With the foot at $\alpha V$, the Q terms of an axis are $(-1, -V, -\alpha V)$ and $(\alpha V, V, 1)$, zero on $(-\alpha V, \alpha V)$, and the extreme terms are zero on $(-V, V)$; inside the rectangle only $\RC{F}$, $\RC{t}$ and $\RC{\B}$, $\RC{\T}$ are positive, and the four cells $\mathrm{RC} \times \mathrm{RC}$ of Table~\ref{tab:regras} are empty. The rectangle has area $4\alpha^2 \Vc \Vct$ and the lattice has area $2$, which gives the fraction. Outside the rectangle, suppose $|\Dc| \ge \alpha \Vc$ (the other case is symmetric): then $\mathrm{Q}t$ or $\mathrm{Q}F$ is positive, or, at $|\Dc| = 1$, $t$ or $F$ is; on the contradiction axis, for $|\Dct| < 1$, at least one of $\mathrm{Q}\B$, $\RC{\B}$, $\RC{\T}$, $\mathrm{Q}\T$ is positive, since their supports $(-1, 0)$, $(-\Vct, \Vct/2)$, $(-\Vct/2, \Vct)$ and $(0, 1)$ cover $(-1, 1)$; and Table~\ref{tab:regras} has a rule for every pair $\{\mathrm{Q}t, \mathrm{Q}F\} \times \{\mathrm{Q}\B, \RC{\B}, \RC{\T}, \mathrm{Q}\T\}$ and for $\{t, F\} \times \{\RC{\B}, \RC{\T}\}$, the only rows active at $|\Dc| = 1$. The vertices $|\Dct| = 1$ fall in the abstention region.
+\end{proof}
+
+On the fine grid of step $\nMetPassoFino$, with $\alpha = 1/2$, the measured fraction without a rule was \nMetSemRegraMedCinco{} for $\madj = 0.5$ and \nMetSemRegraMedNove{} for $0.9$, against \nMetSemRegraFormCinco{} and \nMetSemRegraFormNove{} from the formula. The position of the foot also changes $Z$ outside the rectangle, by \nMetSemRegraDifZCinco{} on average and up to \nMetSemRegraDifZMaxCinco{} ($\alpha = 1/2$ against $\alpha = 0$, $\madj = 0.5$), because the RC terms then overlap the Q terms over a wider interval. All results below use $\alpha = 0$: every annotation other than the origin fires at least one rule.
+
+\subsection{Properties of the single value \texorpdfstring{$Z$}{Z}}\label{sec:propriedades}
+
+Four properties of the node were checked numerically on a grid of step $\nMetPasso$ over the lattice, offset by half a step so as not to fall on the axes, for $\madj \in \{\nMetAlturas\}$; the second and the third also have short proofs.
+
+\begin{property}[Reduction to the Para-Fuzzy block]\label{prop:reducao}
+With the memory in its initial state, $\madj = 0.5$, $\Vc = \Vct = 0.5$ and the functions of Eq.~\eqref{eq:termos} have the peaks of the original Para-Fuzzy block; the node is the original Para-Fuzzy block.
+\end{property}
+
+The difference in $Z$ between the CAPet-PF with $\madj = 0.5$ and the block with the control values fixed at $1/2$ was $\nMetPUm$ at every grid point. Away from $0.5$ the two differ, and the difference is the effect of the adaptation: the mean absolute difference over the grid points outside the abstention is \nMetAdapMediaSete{} for $\madj = 0.7$ and \nMetAdapMediaNove{} for $0.9$, with maximum \nMetAdapMaxNove, and the sets of dominant states coincide in \nMetAdapDomSete{} and \nMetAdapDomNove{} of the points.
+
+\begin{property}[Antisymmetry]\label{prop:antisim}
+$Z(-\Dc, \Dct) = -Z(\Dc, \Dct)$ for every annotation.
+\end{property}
+
+\begin{proof}
+By Eq.~\eqref{eq:termos} the functions of the certainty axis are mirror images in pairs, $\mu_t(-x) = \mu_F(x)$, $\mu_{\mathrm{Q}t}(-x) = \mu_{\mathrm{Q}F}(x)$ and $\mu_{\RC{t}}(-x) = \mu_{\RC{F}}(x)$, and those of the contradiction axis do not depend on $\Dc$. Table~\ref{tab:regras} is invariant under the simultaneous exchange of the columns $t \leftrightarrow F$, $\mathrm{Q}t \leftrightarrow \mathrm{Q}F$, $\RC{t} \leftrightarrow \RC{F}$ and of the states $t \leftrightarrow F$, $\Q{t}{\T} \leftrightarrow \Q{F}{\T}$, $\Q{t}{\B} \leftrightarrow \Q{F}{\B}$, $\Q{\T}{t} \leftrightarrow \Q{\T}{F}$ and $\Q{\B}{t} \leftrightarrow \Q{\B}{F}$, with $\T$ and $\B$ fixed; hence, by Eq.~\eqref{eq:ativ}, the activation of each state at $-\Dc$ is that of its partner at $\Dc$. On the cyclic scale each pair has opposite centres, $\T$ sits at $0$ and $Z_{\B} = \operatorname{sign}(\Dc)$ changes sign; since the weights $a_k (2 - a_k)$ are the same, Eq.~\eqref{eq:z} changes sign.
+\end{proof}
+
+On the grid the largest value of $|Z(-\Dc, \Dct) + Z(\Dc, \Dct)|$ over the three cutting heights was $\nMetPDoisMax$, which is rounding error.
+
+\begin{property}[Continuity]\label{prop:cont}
+Outside the abstention region and the origin, $Z$ is continuous in $(\Dc, \Dct)$ and in $\madj$.
+\end{property}
+
+\begin{proof}
+Each membership function of Eq.~\eqref{eq:termos} is a triangle whose vertices, $0$, $\pm V/2$, $\pm V$ and $\pm 1$, depend continuously on $V$; it is therefore continuous in $(x, V)$ for $0 < V < 1$, and $\Vc$ and $\Vct$ are continuous functions of $\madj$. Minimum and maximum preserve continuity, so the activations $a_k$ of Eq.~\eqref{eq:ativ} and the weights $a_k (2 - a_k)$ are continuous. The centres $Z_k$ are constant, except $Z_{\B} = \operatorname{sign}(\Dc)$. Eq.~\eqref{eq:z} is a quotient of continuous functions, continuous wherever the denominator is positive, that is, wherever some rule fires: since the Q terms have their foot at the origin, every annotation with $\Dc \ne 0$ activates $\mathrm{Q}t$ or $\mathrm{Q}F$ and every annotation with $\Dct \ne 0$ activates $\mathrm{Q}\T$ or $\mathrm{Q}\B$, and Table~\ref{tab:regras} has rules for $\mathrm{Q} \times \mathrm{Q}$, $\mathrm{Q} \times \mathrm{RC}$ and $\mathrm{RC} \times \mathrm{Q}$; only the origin, where only $\mathrm{RC} \times \mathrm{RC}$ is active, is left without a rule (Lemma~\ref{lem:cobertura}). There remains the discontinuity of $Z_{\B}$, which enters $Z$ only when $a_{\B} > 0$, that is, when $|\Dct| > \Vct = 1 - \madj$, and then $1 - |\Dct| < \madj$: this is the abstention region.
+\end{proof}
+
+At \nMetPTresPontos{} fixed points of the lattice, with $\madj$ running from $0.5$ to $0.9$ in steps of $\nMetPTresPasso$, the largest change in $Z$ per step was $\nMetPTresDzMax$, whereas the state of the \PA{} changed up to \nMetPTresTrocas{} times along the same path, with the annotation at rest. The sensitivity of $Z$ to the annotation is bounded: the largest ratio $|\Delta Z| / |\Delta(\Dc, \Dct)|$ between neighbouring points of the fine grid, outside the abstention and more than $0.1$ from the origin, was \nMetLipCinco, \nMetLipSete{} and \nMetLipNove{} for $\madj = 0.5$, $0.7$ and $0.9$, always next to the centre of the lattice; the \PA, being discontinuous, has no such bound. Section~\ref{sec:2d} shows that continuity and antisymmetry together force a seam in the linear scale on the lower half of the lattice, and removes it.
+
+\begin{property}[Agreement with the \PA]\label{prop:concord}
+The boundaries of the \PA{} coincide with the peaks $\pm V$ of the Q terms and with the points where RC crosses Q, so that the discrete state tends to be among the dominant states of the block.
+\end{property}
+
+At the grid points outside the abstention, the state of the \PA{} was among the dominant states in \nMetPQuatroCinco{} of the points for $\madj = 0.5$ ($\nMetPQuatroPontosCinco$ points), \nMetPQuatroSete{} for $0.7$ ($\nMetPQuatroPontosSete$) and \nMetPQuatroNove{} for $0.9$ ($\nMetPQuatroPontosNove$). The disagreements lie in the extreme states $t$ and $F$: the function $t$ is a half-triangle that exceeds $\mathrm{Q}t$ only for $\Dc > (1 + \Vc)/2$, so the block declares $t$ dominant later than the \PA, which declares $t$ already at $\Dc \ge \Vc$. Among the grid points in the extreme regions of the \PA{} the agreement was \nMetPQuatroExtremosCinco{} for $\madj = 0.5$ and \nMetPQuatroExtremosNove{} for $0.9$, where the regions $t$ and $F$ are reduced to a strip next to the vertices.

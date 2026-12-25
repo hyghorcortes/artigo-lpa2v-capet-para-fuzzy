@@ -57,7 +57,10 @@ python3 codigo/estudo_caso.py                    # resultados/estudo_caso.json e
 python3 codigo/dados_intel.py                    # baixa o Intel Lab (34 MB, dados/brutos/, fora do git) e grava dados/intel_motes.csv
 python3 codigo/caso_real.py                      # resultados/caso_real.json e serie_real.json (Tabela 4, Figura 5)
 python3 codigo/rede_nos.py                      # rede de três motes -> resultados/rede_nos.json, serie_rede.json (E4)
-uv run --no-project --with numpy --with matplotlib --with pymupdf python codigo/figuras.py   # [1 ... 8] (+ en); a fig2 (pertinências)
+python3 codigo/saida_2d.py                      # saída bidimensional (malha, costura, Monte Carlo 200) -> resultados/saida_2d.json (E2)
+python3 codigo/dados_gas.py && python3 codigo/caso_gas.py   # UCI gas drift -> dados/gas_drift.csv, resultados/caso_gas.json (E3)
+python3 codigo/numeros_tex.py && python3 codigo/numeros_metodo_tex.py && python3 codigo/numeros_resultados_tex.py   # macros do Q1
+uv run --no-project --with numpy --with matplotlib --with pymupdf python codigo/figuras.py   # [1 ... 9] (+ en); a fig2 (pertinências)
                                                  #   é gerada mas não entra mais no artigo; no texto, fig3→Figura 2, fig4→3, fig5→4, fig6→5
 python3 codigo/gera_artigo.py                    # manuscrito/CAPet_ParaFuzzy_Unisanta.docx
 python3 codigo/word_pdf.py manuscrito/CAPet_ParaFuzzy_Unisanta.docx
@@ -158,3 +161,45 @@ resultados/    varredura.json, estudo_caso.json, serie.json
   (esqueleto elsarticle com a seção 4.4 escrita), `codigo/numeros_tex.py`. `para_fuzzy()` devolve também zc, zct,
   r e z_circ (as saídas antigas não mudam). Etapa E1: 30 referências novas com DOI (`manuscrito_q1/relacionados/`)
   e seção "Related work" com tabela comparativa em `main.tex` (14 páginas compiladas, 37 referências citadas).
+- 24/12/2026: etapa E3 (segundo caso real): UCI Gas Sensor Array Drift (`codigo/dados_gas.py` baixa e extrai
+- 24/12/2026: etapas E5 e E6 do plano Q1. CUSUM como linha de base (`estudo_caso.py`: D_cr bilateral, k = 1/24, h = 1/12;
+  `caso_gas.py`: |D_ct| unilateral, k = 0,05), IC 95 % em `_media_dp` (herdado por `saida_2d.py`), Monte Carlo de 500 execuções
+  refeito. `fig_caso_gas.py` e `numeros_gas_tex.py` fundidos em `figuras.py` (fig9) e `numeros_tex.py` (macros `Gas*` e `Sint*`).
+  `VERSOES.md` registra versões de Python, bibliotecas e TeX e a ordem de regeneração; seção *Code and data availability* do
+  manuscrito Q1 escrita (DOI Zenodo pendente).
+- 24/12/2026: etapa E7 (escrita em inglês), primeira leva: `manuscrito_q1/` ganhou `sec_background.tex`, `sec_method.tex`
+  (Seções 3 e 4.1–4.3, traduzidas e melhoradas), `sec_intro.tex`, `sec_discussion.tex` (com limitações e ameaças à validade),
+  `sec_conclusion.tex`, resumo, highlights e declaração de IA; `referencias_unisanta.bib`; `codigo/numeros_metodo_tex.py`
+  (macros `\nMet*`); Figuras 1 e 2 em inglês (`codigo/fig1_capet_pf_en.tex`). 38 páginas compiladas sem erro.
+- 24/12/2026: etapa E7, segunda leva: `sec_setup.tex` (Seção 5) e `sec_results.tex` (6.1–6.3) com
+  `codigo/numeros_resultados_tex.py` (macros `\nRes*`); Figuras 3–6 traduzidas (`figuras.py ... en`). O manuscrito Q1 está
+  com o texto completo: 50 páginas em 12 pt, 9 figuras, 10 tabelas, 52 referências, sem erro de compilação.
+- 24/12/2026: revisão de inglês e de consistência do manuscrito Q1 (terminologia única, sete linhas de base, afirmações
+  ajustadas aos números); DOIs das três bibliografias conferidos no Crossref; pasta `manuscrito_q1/submissao/` com carta
+  de apresentação, revisores sugeridos, sobreposição com a Unisanta e checklist da ESWA (etapa E8, rascunhos). Caso Intel com CUSUM; declarações CRediT/conflito/funding no `main.tex`; `CITATION.cff`;
+  `manuscrito_q1/main_sem_marcacao.pdf` (versão sem a marcação azul).
+- 24/12/2026: etapa E0: versão Unisanta com dois autores (Côrtes e Da Silva Filho, GLPA/Unisanta), dois e-mails, frase da
+  costura da escala cíclica na Discussão; docx e PDF regenerados (12 páginas). Decisão: a submissão vai para a Unisanta; o
+  manuscrito estendido em inglês fica como versão de reserva.
+- 24/12/2026: versão Unisanta com Apêndice A (A.1 sensibilidade aos parâmetros, A.2 EWMA/CUSUM e desvio súbito, A.3
+  sensores de gás réplica em 36 meses, A.4 rede de três nós; Tabelas 5–9, Figuras 6–7), Figura 2 refeita (três
+  reticulados com ±V_c, ±V_ct e abstenção), legendas encurtadas e estilo gráfico do livro de LPA2v (IARAP): preto e
+  branco, Arial, eixos com seta, sem molduras, legendas fora dos dados. Figura 7 do Q1 em cinza. docx e PDF
+  regenerados: 15 páginas, 25 referências, 7 figuras, 9 tabelas.
+- 24/12/2026: título novo, curto e descritivo ("CAPet Para-Fuzzy: Saída Contínua e Sensível à Contradição para
+  Sensores Redundantes"; em inglês com a sigla CPAet); Figura 1 realinhada (caixas do CAPet com a mesma largura, bordas
+  direitas dos dois painéis alinhadas, para-analisador antigo alinhado à borda do painel, vão para "substituído por").
+- 25/12/2026: revisão geral do texto da Unisanta para registro científico formal: terminologia de diagnóstico de falhas
+  (falha abrupta, falha incipiente/deriva, falha total, sensores íntegros, intervalo em vez de trecho), "extremidade
+  interna do suporte" das funções Q, verbos neutros (indicar, classificar, registrar) e nenhum ponto e vírgula na prosa
+  (só na notação do Quadro 1). Cada trecho alterado está em azul sublinhado no docx/PDF (marcador `[[...]]` em
+  `docx_unisanta.py`; `SEM_MARCA=1 python3 codigo/gera_artigo.py` gera a versão limpa). 15 páginas.
+  `dados/gas_drift.csv`; `codigo/caso_gas.py` → `resultados/caso_gas.json` e `serie_gas.json`): réplicas S1/S2,
+  etanol, 36 meses; deriva diferencial (lote 7) detectada por contradição e abstenção, deriva em modo comum (lotes 4
+  e 10) invisível; ROC/AUC de |D_ct|, EWMA e |Z_ct|. Figura 9 (`codigo/fig_caso_gas.py`), macros
+  (`codigo/numeros_gas_tex.py`) e subseção `manuscrito_q1/sec_gas.tex` incluída no `main.tex` (21 páginas).
+- 25/12/2026: paginação da versão Unisanta corrigida a pedido ("espaço branco entre textos"): os blocos de largura total
+  são seções contínuas do Word e, quando não cabem, o texto anterior é equilibrado e o pé da página fica vazio. Em
+  `gera_artigo.py`: Tabela 3 antes do parágrafo que a discute (página 8), título de A.2 em uma linha e última frase de
+  A.1 encurtada (página 12), parágrafo "Com τ = 0,2" antes do bloco Figura 6 + Tabela 8 (página 13) e bloco Tabela 9 +
+  Figura 7 no fim do apêndice (página 14). docx e PDF regenerados: 15 páginas, todas cheias até a margem.

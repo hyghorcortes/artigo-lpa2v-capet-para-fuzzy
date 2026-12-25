@@ -8,6 +8,7 @@
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{siunitx}
+\usepackage{enumitem}
 \usepackage{url}
 \usepackage{xcolor}
 \usepackage{tikz}
@@ -30,14 +31,18 @@
 \fi
 \ifmarcanovo\newcommand{\corbloco}{\color{blue}}\else\newcommand{\corbloco}{}\fi   % blocos: equações, tabelas, figura, proposições
 \usepackage[hidelinks]{hyperref}
+\urlstyle{same}\def\UrlBreaks{\do\/\do\-\do\_\do\.}
 \graphicspath{{figuras/}{../manuscrito/figuras/}}
 \input{numeros}
+\input{numeros_metodo}
+\input{numeros_resultados}
 
 \newcommand{\T}{\top}
 \newcommand{\B}{\bot}
 \newcommand{\Q}[2]{\mathrm{Q}#1{\to}#2}
 \newcommand{\RC}[1]{\mathrm{RC}#1}
 \newcommand{\Dc}{D_{c}}
+\newcommand{\Dcr}{D_{cr}}
 \newcommand{\Dct}{D_{ct}}
 \newcommand{\Zc}{Z_{c}}
 \newcommand{\Zct}{Z_{ct}}
@@ -65,9 +70,16 @@
 \address[a]{Affiliation to be confirmed}
 
 \begin{abstract}
-% E7: resumo quantitativo (quatro frases: problema, método, resultado principal com números, dado real).
-To be written.
+\novo{Paraconsistent annotated logic annotates a proposition with independent degrees of evidence for and against. The cubic analyser CAPet moves the thresholds of its para-analyser with the quality of that evidence, but the decision is still a comparison and chatters on a moving boundary. We replace the para-analyser by the Para-Fuzzy block, with the control values of its membership functions tied to the cutting height of the cube; evidence filter, abstention and resulting degree of evidence are unchanged. The node reduces to the original Para-Fuzzy block at $\madj = 1/2$, its single value $Z$ is antisymmetric and continuous outside abstention, and the discrete state is among its dominant fuzzy states on \nMetPQuatroCinco{} to \nMetPQuatroNove{} of the lattice. We prove that the cyclic scale of $Z$ has a seam on the inconsistent side and introduce a two-dimensional readout, with the twelve states as angles, that removes it. Against seven baselines (hysteresis, EWMA, CUSUM, the resulting degree of evidence and a fixed Para-Fuzzy block) over \nSintExec{} Monte Carlo runs, the node alone combines continuity, immediate response to a sudden fault, no alarm on a fault-free process change, the direction of the disagreement and a record of the recent quality of the evidence. On two Intel Lab motes and two replica gas sensors drifting over 36 months, abstention detects differential drift with precision \nGasPrecAbstVinte{} and the contradiction component ranks drifting exposures with AUC \nGasAucZctVinte, against \nGasAucDctVinte{} for the raw contradiction and \nGasAucCusumVinte{} for CUSUM; a network of three nodes localises a drifting sensor.}
 \end{abstract}
+
+\begin{highlights}
+\item \novo{CAPet para-analyser replaced by a Para-Fuzzy block with adaptive control values}
+\item \novo{Continuous, antisymmetric readout reducing to the Para-Fuzzy block at $\madj = 1/2$}
+\item \novo{Proof of a seam in the cyclic Para-Fuzzy scale; a vector readout removes it}
+\item \novo{Seven baselines, \nSintExec{} Monte Carlo runs and two public data sets with real faults}
+\item \novo{Network of three nodes localises a drifting sensor and exposes false agreement}
+\end{highlights}
 
 \begin{keyword}
 paraconsistent annotated logic \sep Para-Fuzzy \sep CAPet \sep sensor fault detection \sep redundant sensors \sep circular statistics
@@ -75,10 +87,7 @@ paraconsistent annotated logic \sep Para-Fuzzy \sep CAPet \sep sensor fault dete
 \end{frontmatter}
 
 \section{Introduction}\label{sec:intro}
-% E7. Contribuições numeradas (quatro): (1) o nó CAPet-PF e o lema de cobertura; (2) a saída bidimensional e a
-% prova da costura da escala linear; (3) protocolo Monte Carlo com cinco linhas de base e dois conjuntos reais;
-% (4) a rede de nós.
-To be written.
+\input{sec_intro}
 
 \section{\texorpdfstring{\novobloco{Related work}}{Related work}}\label{sec:related}
 
@@ -131,20 +140,10 @@ To be written.
 
 
 \section{Background}\label{sec:background}
-\subsection{Paraconsistent annotated logic with two-valued annotation}
-To be written (translated from the Unisanta version).
-\subsection{The CAPet node}
-To be written.
-\subsection{The Para-Fuzzy block}
-To be written.
+\input{sec_background}
 
 \section{The CAPet-PF node}\label{sec:method}
-\subsection{Replacing the \PA}
-To be written.
-\subsection{Coverage lemma and the foot of the Q terms}
-To be written.
-\subsection{Properties of the single value $Z$}
-To be written (Properties 1 to 4 of the Unisanta version, with proofs).
+\input{sec_method}
 
 \subsection{\texorpdfstring{\novobloco{A two-dimensional readout: the cyclic scale as an angle on the lattice}}{A two-dimensional readout}}\label{sec:2d}
 
@@ -172,11 +171,11 @@ Let the block have any control values $\Vc, \Vct \in (0, 1)$ and let $(0, \Dct)$
 
 {\corbloco%
 \begin{proof}
-By Property~2 (antisymmetry), $Z(-\Dc, \Dct) = -Z(\Dc, \Dct)$ for every annotation, and by Property~3, $Z$ is continuous in $\Dc$ away from the origin. Letting $\Dc \to 0$ on both sides gives $Z(0, \Dct) = -Z(0, \Dct)$, hence $Z(0, \Dct) = 0$. For $\Dct < 0$ the membership of $\Dc = 0$ is split equally between $\RC{t}$ and $\RC{F}$ and vanishes for $t$, $\mathrm{Q}t$, $\mathrm{Q}F$ and $F$, so the rules that fire are $\mathrm{Q}\B \times \RC{t} \to \Q{\B}{t}$ and $\mathrm{Q}\B \times \RC{F} \to \Q{\B}{F}$ (and $\B \times \RC{\cdot} \to \B$ when $|\Dct| > \Vct$), with equal weights; their centres $\pm 5/6$ (and $\B$ at $Z_{\B} = \operatorname{sign}(\Dc) = 0$) average to zero.
+By Property~\ref{prop:antisim} (antisymmetry), $Z(-\Dc, \Dct) = -Z(\Dc, \Dct)$ for every annotation, and by Property~\ref{prop:cont}, $Z$ is continuous in $\Dc$ away from the origin. Letting $\Dc \to 0$ on both sides gives $Z(0, \Dct) = -Z(0, \Dct)$, hence $Z(0, \Dct) = 0$. For $\Dct < 0$ the membership of $\Dc = 0$ is split equally between $\RC{t}$ and $\RC{F}$ and vanishes for $t$, $\mathrm{Q}t$, $\mathrm{Q}F$ and $F$, so the rules that fire are $\mathrm{Q}\B \times \RC{t} \to \Q{\B}{t}$ and $\mathrm{Q}\B \times \RC{F} \to \Q{\B}{F}$ (and $\B \times \RC{\cdot} \to \B$ when $|\Dct| > \Vct$), with equal weights; their centres $\pm 5/6$ (and $\B$ at $Z_{\B} = \operatorname{sign}(\Dc) = 0$) average to zero.
 \end{proof}}
 
 
-\novo{Proposition~\ref{prop:costura} shows that the seam is not a numerical accident but a consequence of two properties one wants $Z$ to have. Its extent is not negligible: on a fine grid ($0.01$ step) outside the abstention region, the fraction of points of the lower half ($\Dct < 0$) whose $Z$ lies more than half a state ($1/12$) away from the angle of the resultant defined below is \nDeslocInfCinco{} for $\madj = 0.5$, \nDeslocInfSete{} for $0.7$ and \nDeslocInfNove{} for $0.9$ (more than a whole state in \nDeslocInfUmCinco, \nDeslocInfUmSete{} and \nDeslocInfUmNove{} of the points), and the mean cyclic distance from $Z$ to the state of the \PA{} is \nDistPAZInfCinco, \nDistPAZInfSete{} and \nDistPAZInfNove, against \nDistPAZSupCinco, \nDistPAZSupSete{} and \nDistPAZSupNove{} in the upper half. Along $\Dc = 0$ the linear value is exactly zero (Fig.~\ref{fig:2d}a), and a trajectory that crosses $\Dc = 0$ at $\Dct = -0.3$ takes $Z$ from $-\nTravZExtremo$ (near $F$) through $0$ ($\T$) to $+\nTravZExtremo$ (near $t$), the short way through the interior of the scale instead of around the cycle through $\B$ (Fig.~\ref{fig:2d}d).}
+\novo{Proposition~\ref{prop:costura} shows that the seam is not a numerical accident but a consequence of two properties one wants $Z$ to have. Its extent is not negligible. On a fine grid ($0.01$ step) outside the abstention region, the fraction of points of the lower half ($\Dct < 0$) whose $Z$ lies more than half a state ($1/12$) away from the angle of the resultant defined below is \nDeslocInfCinco{} for $\madj = 0.5$, \nDeslocInfSete{} for $0.7$ and \nDeslocInfNove{} for $0.9$ (more than a whole state in \nDeslocInfUmCinco, \nDeslocInfUmSete{} and \nDeslocInfUmNove{} of the points), and the mean cyclic distance from $Z$ to the state of the \PA{} is \nDistPAZInfCinco, \nDistPAZInfSete{} and \nDistPAZInfNove, against \nDistPAZSupCinco, \nDistPAZSupSete{} and \nDistPAZSupNove{} in the upper half. Along $\Dc = 0$ the linear value is exactly zero (Fig.~\ref{fig:2d}a), and a trajectory that crosses $\Dc = 0$ at $\Dct = -0.3$ takes $Z$ from $-\nTravZExtremo$ (near $F$) through $0$ ($\T$) to $+\nTravZExtremo$ (near $t$), the short way through the interior of the scale instead of around the cycle through $\B$ (Fig.~\ref{fig:2d}d).}
 
 \novo{The remedy is the standard one for angular data \cite{mardia2000}: average unit vectors instead of angles.}
 
@@ -214,7 +213,7 @@ For every control values $\Vc, \Vct \in (0, 1)$:
 \end{proof}}
 
 
-\novo{The symmetries in item~\ref{it:sim} are the point: the linear scale has one symmetry (Property~2) and it forces $Z = 0$ on the whole axis $\Dc = 0$, including the half where $0$ means $\T$; the vector readout has two, and they place the readout of $(0, \Dct)$ on the contradiction axis with the correct sign. The measured deviations from the four symmetries on the grid are below $10^{-15}$. The numerical Lipschitz constant of $(\Zc, \Zct)$ (Euclidean norm, grid step $0.01$, away from the origin and from the abstention region) is \nLipVetorCinco, \nLipVetorSete{} and \nLipVetorNove{} for $\madj = 0.5$, $0.7$ and $0.9$, against \nLipZCinco, \nLipZSete{} and \nLipZNove{} for $Z$: the vector is about twice as sensitive, as expected from a circle whose circumference ($2\pi$) is $\pi$ times the length of the scale ($2$) with the twelve states at the same angular spacing.}
+\novo{The symmetries in item~\ref{it:sim} are the point: the linear scale has one symmetry (Property~\ref{prop:antisim}) and it forces $Z = 0$ on the whole axis $\Dc = 0$, including the half where $0$ means $\T$; the vector readout has two, and they place the readout of $(0, \Dct)$ on the contradiction axis with the correct sign. The measured deviations from the four symmetries on the grid are below $10^{-15}$. The numerical Lipschitz constant of $(\Zc, \Zct)$ (Euclidean norm, grid step $0.01$, away from the origin and from the abstention region) is \nLipVetorCinco, \nLipVetorSete{} and \nLipVetorNove{} for $\madj = 0.5$, $0.7$ and $0.9$, against \nLipZCinco, \nLipZSete{} and \nLipZNove{} for $Z$: the vector is about twice as sensitive, as expected from a circle whose circumference ($2\pi$) is $\pi$ times the length of the scale ($2$) with the twelve states at the same angular spacing.}
 
 \paragraph{\novobloco{Effect on the case studies}}
 \novo{In the synthetic series of Section~\ref{sec:setup}, the faulty sensor reads low and is the unfavourable one, so the contradiction is positive and the trajectory stays in the upper half, where Proposition~\ref{prop:2d}(\ref{it:sup}) applies: the fraction of samples with $|Z - \Zcirc| > 1/12$ is \nMCDeslSintSubito{} in the sudden stretch, \nMCDeslSintDeriva{} in the drift and \nMCDeslSintMorto{} with the sensor dead (\nMCExec{} Monte Carlo runs; the only non-zero value is \nMCDeslSintSubida{} in the rise, where the annotation crosses the origin and few rules fire). The mirrored series, in which the same faulty sensor is the favourable one and the contradiction is negative, is where the seam bites: in the dead-sensor stretch the \PA{} reads $\B$, $\Zct = \nMCZctEspMorto$ and $R = \nMCREspMorto$, but the linear $Z$ reads $\nZEspMorto$, between $F$ and $\Q{F}{\B}$, in \nMCDeslEspMorto{} of the samples (Fig.~\ref{fig:2d}e, f). Table~\ref{tab:2d} gives the readout by stretch for the two orientations. In the Intel Lab series (Section~\ref{sec:real}) the drifting mote is the favourable one and the contradiction is again positive; the seam appears only in \nDeslIntelNormal{} of the samples of the normal stretch, when the two motes disagree slightly in the other direction.}
@@ -223,7 +222,7 @@ For every control values $\Vc, \Vct \in (0, 1)$:
 \begin{figure}[t]
   \centering
   \includegraphics[width=\textwidth]{fig7_saida_2d.pdf}
-  \caption{Two-dimensional readout. (a) Linear $Z$ and (b) $\Zct$ on the lattice for $\madj = 0.5$; (c) mean resultant length $R$; (d) crossing of $\Dc = 0$ at $\Dct = -0.3$: $Z$ goes through $0$ ($\T$) while $\Zct$ stays near $-0.8$ and $\Zcirc$ wraps through $\B$; (e) the mirrored synthetic series (negative contradiction): state of the \PA{} on the $Z$ scale, linear $Z$, $\Zcirc$ and $\Zct$; (f) trajectory of $(\Zc, \Zct)$ in (e) over the circle of the twelve states. The shaded triangles in (a) to (c) are the abstention region of the CAPet.}
+  \caption{Two-dimensional readout. (a) Linear $Z$ (the light ridge is $Z = 0$, $\T$, on $\Dc = 0$) and (b) $\Zct$ on the lattice for $\madj = 0.5$; (c) mean resultant length $R$; (d) crossing of $\Dc = 0$ at $\Dct = -0.3$: $Z$ goes through $0$ ($\T$) while $\Zct$ stays near $-0.8$ and $\Zcirc$ wraps through $\B$; (e) the mirrored synthetic series (negative contradiction): state of the \PA{} on the $Z$ scale, linear $Z$, $\Zcirc$ and $\Zct$; (f) trajectory of $(\Zc, \Zct)$ in (e) over the circle of the twelve states. The shaded triangles in (a) to (c) are the abstention region of the CAPet.}
   \label{fig:2d}
 \end{figure}}
 
@@ -231,7 +230,7 @@ For every control values $\Vc, \Vct \in (0, 1)$:
 {\corbloco%
 \begin{table}[t]
   \centering
-  \caption{Two-dimensional readout by stretch of the synthetic series, mean over \nMCExec{} Monte Carlo runs (standard deviation in parentheses). ``Displaced'': fraction of samples with $|Z - \Zcirc| > 1/12$ on the cyclic scale. The mirrored series ($\Dct < 0$) has $\Zct$ of opposite sign and the same $R$, by Proposition~\ref{prop:2d}(\ref{it:sim}).}
+  \caption{Two-dimensional readout by stretch of the synthetic series, mean over \nMCExec{} Monte Carlo runs (standard deviation across runs in parentheses; the half-width of the 95\,\% confidence interval of each mean is at most \nMCIcMaxZct{} for $\Zct$, \nMCIcMaxR{} for $R$ and \nMCIcMaxDesl{} for the displaced fractions). ``Displaced'': fraction of samples with $|Z - \Zcirc| > 1/12$ on the cyclic scale. The mirrored series ($\Dct < 0$) has $\Zct$ of opposite sign and the same $R$, by Proposition~\ref{prop:2d}(\ref{it:sim}).}
   \label{tab:2d}
   \footnotesize
   \setlength{\tabcolsep}{5pt}
@@ -261,24 +260,18 @@ Nothing in Definition~\ref{def:2d} depends on the control values being adaptive:
 
 
 \section{Experimental setup}\label{sec:setup}
-% E5/E7: série sintética, linhas de base (PA, PA com histerese, D_cr, EWMA, CUSUM, PF fixo), métricas, Monte Carlo.
-To be written.
+\input{sec_setup}
 
 \section{Results}\label{sec:results}
-\subsection{Synthetic series}
-To be written.
-\subsection{Real data: Intel Lab motes}\label{sec:real}
-To be written.
-\subsection{Second real case}
-% E3.
-To be written.
+\input{sec_results}
+\input{sec_gas}
 \subsection{\texorpdfstring{\novobloco{Network of nodes: triple redundancy with cascading failures}}{Network of nodes}}\label{sec:rede}
 
-\novo{A single CAPet-PF node compares two sources. When a third source is available, the nodes can be connected as in the CAPet networks of \cite{cortes2023}: the real degree of evidence $\mu_{ER}$ of a node is the favourable evidence of a downstream node, its complement is the unfavourable evidence, and the outputs of nodes about distinct propositions are combined by paraconsistent conjunction (minimum) and disjunction (maximum). We keep these rules unchanged, so that the network below is a CAPet network in which every node is a CAPet-PF, and ask what the Para-Fuzzy readout adds at the output of the network.}
+\novo{A single CAPet-PF node compares two sources. When a third source is available, the nodes can be connected as in the CAPet networks of \cite{cortes2023}: the resulting degree of evidence $\mu_{ER}$ of a node is the favourable evidence of a downstream node, its complement is the unfavourable evidence, and the outputs of nodes about distinct propositions are combined by paraconsistent conjunction (minimum) and disjunction (maximum). We keep these rules unchanged, so that the network below is a CAPet network in which every node is a CAPet-PF, and ask what the Para-Fuzzy readout adds at the output of the network.}
 
 \novo{Three motes of the Intel Lab deployment that are neighbours of one another (21, 22 and 23, called A, B and C) measured the same room; between 18 and 25 March 2004 they failed one after the other in the same way, drifting upwards until the reading saturated at \SI{122}{\celsius} (Fig.~\ref{fig:rede}a): A drifted from \nRedeDerivaA{} and saturated at \nRedeSatA; C drifted from \nRedeDerivaC, while A was already saturated, and saturated at \nRedeSatC; B drifted from \nRedeDerivaB{} and saturated at \nRedeSatB. The onsets were marked as in Section~\ref{sec:real}: with three healthy motes, a mote drifts when it departs persistently (\SI{1}{h}) by more than \SI{2}{\celsius} from each of the other two; with fewer, when it rises more than \SI{5}{\celsius} above its own median of the previous day. The series has \nRedeAmostras{} 5-min medians in which the three motes reported.}
 
-\novo{The network (Fig.~\ref{fig:topologia}) has three pair nodes, $N_{AB}$, $N_{AC}$ and $N_{BC}$, each identical to the node of Section~\ref{sec:real} for the proposition ``the room temperature is high'' ($\mu = g(T_i)$, $\lambda = 1 - g(T_j)$, with $g$ the ramp from \SI{18}{\celsius} to \SI{30}{\celsius}), and one objective node that receives only their real degrees of evidence:}
+\novo{The network (Fig.~\ref{fig:topologia}) has three pair nodes, $N_{AB}$, $N_{AC}$ and $N_{BC}$, each identical to the node of Section~\ref{sec:real} for the proposition ``the room temperature is high'' ($\mu = g(T_i)$, $\lambda = 1 - g(T_j)$, with $g$ the ramp from \SI{18}{\celsius} to \SI{30}{\celsius}), and one objective node that receives only their resulting degrees of evidence:}
 {\corbloco%
 \begin{equation}
   \mu_{\mathrm{obj}} = \max_{k} \mu_{ER,k}, \qquad
@@ -320,7 +313,7 @@ To be written.
     \node[draw, dashed, rounded corners, fit=(ab) (bc), inner xsep=3pt, inner ysep=5pt] (diag) {};
     \node[ent, below=1pt of diag.south, align=center] {diagnosis rule \eqref{eq:suspeicao}\\ reads $\Dct$ of the pair nodes};
   \end{tikzpicture}}
-  \caption{Network of CAPet-PF nodes for three redundant sensors. The pair nodes receive the direct annotations; the objective node receives only the real degrees of evidence of the pairs, combined by paraconsistent disjunction and conjunction (Eq.~\eqref{eq:rede}), as in the CAPet networks of \cite{cortes2023}.}
+  \caption{Network of CAPet-PF nodes for three redundant sensors. The pair nodes receive the direct annotations; the objective node receives only the resulting degrees of evidence of the pairs, combined by paraconsistent disjunction and conjunction (Eq.~\eqref{eq:rede}), as in the CAPet networks of \cite{cortes2023}.}
   \label{fig:topologia}
 \end{figure}}
 
@@ -328,15 +321,15 @@ To be written.
 \begin{figure}[tb]
   \centering
   \includegraphics[width=\textwidth]{fig8_rede.pdf}
-  \caption{The network on the three Intel Lab motes. (a) Readings, clipped at \SI{36}{\celsius}; shaded bands mark the drift and the saturation of each mote. (b) Real degree of evidence of the three pair nodes, the inputs of the objective node; a pair in abstention outputs $\mu_{ER} = 0.5$. (c) Objective node with the composition of Eq.~\eqref{eq:rede}: discrete state of the CAPet placed on the $Z$ scale, and $Z$ of the CAPet-PF; ticks at the bottom mark its abstentions. (d) Suspicion $s_X$ of Eq.~\eqref{eq:suspeicao} for each sensor, the flag threshold (dotted) and the flags raised (ticks, by sensor).}
+  \caption{The network on the three Intel Lab motes. (a) Readings, clipped at \SI{36}{\celsius}; shaded bands mark the drift and the saturation of each mote. (b) Resulting degree of evidence of the three pair nodes, the inputs of the objective node; a pair in abstention outputs $\mu_{ER} = 0.5$. (c) Objective node with the composition of Eq.~\eqref{eq:rede}: discrete state of the CAPet placed on the $Z$ scale, and $Z$ of the CAPet-PF; ticks at the bottom mark its abstentions. (d) Suspicion $s_X$ of Eq.~\eqref{eq:suspeicao} for each sensor, the flag threshold (dotted) and the flags raised (ticks, by sensor).}
   \label{fig:rede}
 \end{figure}}
 
-\novo{Table~\ref{tab:rede} summarises the phases. While the three motes were healthy (\nRedeAmostrasSaos{} samples, including the real warming of the room on 20 March), the three pairs agreed, no pair abstained and the objective node followed the temperature: dominant state $\nRedeEstadoIncSaos$ (\nRedeEstadoPctIncSaos{} of the samples), \nRedeTrocasIncSaos{} state changes against a mean step of $Z$ of \nRedePassoZIncSaos. The largest jump of $Z$ in the whole series (\nRedeSaltoZInc) occurs in this phase, when the objective node crosses $\Dc = 0$ near the centre of the lattice, where the single value is steepest (Section~\ref{sec:method}); the discrete state jumps by \nRedeSaltoZPAInc{} at the same point.}
+\novo{Table~\ref{tab:rede} summarises the phases. While the three motes were healthy (\nRedeAmostrasSaos{} samples, including the real warming of the room on 20 March), the three pairs agreed, no pair abstained and the objective node followed the temperature: dominant state $\nRedeEstadoIncSaos$ (\nRedeEstadoPctIncSaos{} of the samples), \nRedeTrocasIncSaos{} state changes against a mean step of $Z$ of \nRedePassoZIncSaos. The largest jump of $Z$ in the whole series (\nRedeSaltoZInc) occurs in this phase, when the objective node crosses $\Dc = 0$ near the centre of the lattice, where the single value is steepest (Section~\ref{sec:sweep}); the discrete state jumps by \nRedeSaltoZPAInc{} at the same point.}
 
-\novo{The first failure is the case the network is built for. When A started to drift, the two pairs that contain it moved towards the contradiction axis and the third did not: the suspicion of A crossed the threshold after \nRedeAtrasoSuspA{} samples (\nRedeAtrasoSuspAHor) and A was flagged after \nRedeAtrasoBandA{} (\nRedeAtrasoBandAHor), \nRedeAtrasoAbstParA{} samples after the first pair abstained; during the drift, A was flagged in \nRedeBandCertaA{} of the samples and another sensor in \nRedeBandErradaA. The two-mote node of Section~\ref{sec:real} reached abstention \nDoisMotesBinsAbst{} samples after the same onset and could not say which sensor had moved. Meanwhile the objective node did not abstain: the healthy pair kept $\min_k \mu_{ER,k}$ low, the two abstaining pairs held $\max_k \mu_{ER,k}$ at $0.5$, and the node settled in the lower contradiction states ($\nRedeEstadoIncADer$, \nRedeEstadoPctIncADer), with \nRedeTrocasIncADer{} changes of the discrete state in \nRedeAmostrasADer{} samples (the CAPet state oscillates between neighbouring regions, Fig.~\ref{fig:rede}c) against a mean step of $Z$ of \nRedePassoZIncADer{} (\nRedePassoZPAIncADer{} for the discrete state).}
+\novo{The first failure is the case for which the network is built. When A started to drift, the two pairs that contain it moved towards the contradiction axis and the third did not: the suspicion of A crossed the threshold after \nRedeAtrasoSuspA{} samples (\nRedeAtrasoSuspAHor) and A was flagged after \nRedeAtrasoBandA{} (\nRedeAtrasoBandAHor), \nRedeAtrasoAbstParA{} samples after the first pair abstained; during the drift, A was flagged in \nRedeBandCertaA{} of the samples and another sensor in \nRedeBandErradaA. The two-mote node of Section~\ref{sec:real} reached abstention \nDoisMotesBinsAbst{} samples after the same onset and could not say which sensor had moved. Meanwhile the objective node did not abstain: the healthy pair kept $\min_k \mu_{ER,k}$ low, the two abstaining pairs held $\max_k \mu_{ER,k}$ at $0.5$, and the node settled in the lower contradiction states ($\nRedeEstadoIncADer$, \nRedeEstadoPctIncADer), with \nRedeTrocasIncADer{} changes of the discrete state in \nRedeAmostrasADer{} samples (the CAPet state oscillates between neighbouring regions, Fig.~\ref{fig:rede}c) against a mean step of $Z$ of \nRedePassoZIncADer{} (\nRedePassoZPAIncADer{} for the discrete state).}
 
-\novo{The second failure shows the limit of majority logic with identical sensors. C started to rise in the hour A saturated, and from then on A and C agreed on ``high'' while B, the only healthy mote, disagreed with both: the pair $AC$ read $t$ in \nRedeParTACCDer{} of the phase, the pairs $AB$ and $BC$ abstained in \nRedeParAbstABCDer{} and \nRedeParAbstBCCDer, and the rule flagged B, the healthy sensor, in \nRedeBandBCDer{} of the samples. The objective node abstained in \nRedeAbstIncCDer{} of the phase ($\Dct^{\mathrm{obj}} \approx \nRedeDctIncCDer$): it correctly reported that the network was inconsistent, but the attribution was wrong, because two failed sensors agreeing with each other are indistinguishable, by any symmetric rule, from one healthy sensor disagreeing with two. Once B also drifted, all three pairs read $t$ and the objective node reported $t$ in \nRedeTodosT{} of the last \nRedeTodosAmostras{} samples with $R \approx 1$: a triple false agreement that no redundancy of identical sensors can detect. Breaking it requires a node that reads something other than agreement, for instance the physical plausibility of each reading (\SI{122}{\celsius} in an office), which the CAPet network admits as one more leaf node and which we leave for future work.}
+\novo{The second failure shows the limit of majority logic with identical sensors. C started to rise in the hour A saturated, and from then on A and C agreed on ``high'' while B, the only healthy mote, disagreed with both: the pair $AC$ read $t$ in \nRedeParTACCDer{} of the phase, the pairs $AB$ and $BC$ abstained in \nRedeParAbstABCDer{} and \nRedeParAbstBCCDer, and the rule flagged B, the healthy sensor, in \nRedeBandBCDer{} of the samples. The objective node abstained in \nRedeAbstIncCDer{} of the phase ($\Dct^{\mathrm{obj}} \approx \nRedeDctIncCDer$): it correctly reported that the network was inconsistent, but the attribution was wrong, because two failed sensors that agree with each other are indistinguishable, under any symmetric rule, from one healthy sensor that disagrees with two. Once B also drifted, all three pairs read $t$ and the objective node reported $t$ in \nRedeTodosT{} of the last \nRedeTodosAmostras{} samples with $R \approx 1$: a triple false agreement that no redundancy of identical sensors can detect. Breaking it requires a node that reads something other than agreement, for instance the physical plausibility of each reading (\SI{122}{\celsius} in an office), which the CAPet network admits as one more leaf node and which we leave for future work.}
 
 {\corbloco%
 \begin{table}[tb]
@@ -361,21 +354,29 @@ To be written.
   \end{tabular}}
 \end{table}}
 
-\novo{Over the whole series the objective node changed its discrete state \nRedeTrocasInc{} times, with a mean step of \nRedePassoZPAInc{} on the $Z$ scale, against \nRedePassoZInc{} for $Z$; the mean resultant length $R$ stayed above $0.6$ throughout, so the readout of the objective node was never ambiguous. The network inherits one discontinuity from the composition rules themselves: a pair that enters abstention snaps its $\mu_{ER}$ to $0.5$ (Fig.~\ref{fig:rede}b), and this step reaches the objective node whatever the readout, because the rules of \cite{cortes2023} pass $\mu_{ER}$ and not $Z$. With the dual composition (disagreement as indeterminacy), the objective node spends the failure phases on the $\B$ side of the lattice: the number of changes (\nRedeTrocasInd) and the mean steps (\nRedePassoZPAInd{} and \nRedePassoZInd) are similar, but the largest jump of the discrete state on the cyclic scale rises to \nRedeSaltoZPAInd, the wrap at $\B = \pm 1$, while $Z$ jumps by at most \nRedeSaltoZInd{} and the vector readout by \nRedeSaltoVetorInd: this is the situation of Section~\ref{sec:2d}, and the pair $(\Zc, \Zct)$ is the readout to use there.}
+\novo{Over the whole series the objective node changed its discrete state \nRedeTrocasInc{} times, with a mean step of \nRedePassoZPAInc{} on the $Z$ scale, against \nRedePassoZInc{} for $Z$; the mean resultant length $R$ stayed above $0.6$ throughout, so the readout of the objective node was never close to a tie between opposite states. The network inherits one discontinuity from the composition rules themselves: a pair that enters abstention snaps its $\mu_{ER}$ to $0.5$ (Fig.~\ref{fig:rede}b), and this step reaches the objective node whatever the readout, because the rules of \cite{cortes2023} pass $\mu_{ER}$ and not $Z$. With the dual composition (disagreement as indeterminacy), the objective node spends the failure phases on the $\B$ side of the lattice: the number of changes (\nRedeTrocasInd) and the mean steps (\nRedePassoZPAInd{} and \nRedePassoZInd) are similar, but the largest jump of the discrete state on the cyclic scale rises to \nRedeSaltoZPAInd, the wrap at $\B = \pm 1$, while $Z$ jumps by at most \nRedeSaltoZInd{} and the vector readout by \nRedeSaltoVetorInd: this is the situation of Section~\ref{sec:2d}, and the pair $(\Zc, \Zct)$ is the readout to use there.}
 
 \section{Discussion}\label{sec:discussion}
-\subsection{Limitations and threats to validity}
-To be written.
+\input{sec_discussion}
 
 \section{Conclusion}\label{sec:conclusion}
-To be written.
+\input{sec_conclusion}
 
 \section*{Code and data availability}
-To be written (E6: repository and Zenodo DOI).
+\novo{The code that produces every number, table and figure of this paper is available at} {\color{blue}\url{https://github.com/hyghorcortes/artigo-lpa2v-capet-para-fuzzy}} \novo{(archived at Zenodo, DOI to be assigned on acceptance). The computations use Python~3 with the standard library only; the figures use numpy, matplotlib and PyMuPDF. The Intel Lab data are downloaded by the script \texttt{dados\_intel.py} from the original distribution and the gas sensor array drift data by \texttt{dados\_gas.py} from the UCI Machine Learning Repository \cite{vergara2012,rodriguezlujan2014}; the derived series used here are kept in the repository. Library versions are listed in the file \texttt{VERSOES.md} of the repository.}
+
+\section*{CRediT authorship contribution statement}
+\novo{\textbf{Hyghor Miranda C\^ortes:} Conceptualization, Methodology, Software, Validation, Formal analysis, Investigation, Data curation, Writing -- original draft, Writing -- review \& editing, Visualization. [Co-authors and their roles to be added.]}
+
+\section*{Declaration of competing interest}
+\novo{The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.}
+
+\section*{Funding}
+\novo{This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors. [Adjust if applicable.]}
 
 \section*{Declaration of generative AI in the writing process}
-To be written.
+\novo{During the preparation of this work the author used Claude Code (Anthropic, San Francisco, CA, USA), with the model Claude Fable 5.1, to write the Python code of the node, the sweeps, the simulations and the figures, to draft the text and to check the references. The author reviewed and edited the content and takes full responsibility for the content of the publication.}
 
 \bibliographystyle{elsarticle-num}
-\bibliography{referencias,relacionados/relacionados}
+\bibliography{referencias,referencias_unisanta,relacionados/relacionados}
 \end{document}
