@@ -2,7 +2,7 @@
 
 Uma subpasta por experimento, com o nome do script que a gera. Os arquivos `*.json` com nome igual ao do script
 trazem os números agregados citados no texto e nas tabelas; os `serie*.json` trazem as séries amostra a amostra
-usadas nas figuras. Todos são regenerados pelos scripts de `codigo/experimentos/` (ordem no README da raiz).
+que dão origem às figuras do artigo. Todos são regenerados pelos scripts de `codigo/experimentos/` (ordem no README da raiz).
 
 | Pasta | Script | Arquivos | Onde entra no artigo |
 |---|---|---|---|

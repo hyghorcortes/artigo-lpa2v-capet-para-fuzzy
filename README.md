@@ -1,6 +1,6 @@
 # CAPet Para-Fuzzy (CAPet-PF): código e dados do artigo
 
-Código e dados que reproduzem todos os números e tabelas do artigo
+Código e dados para refazer as simulações e conferir todos os números e tabelas do artigo
 
 > Côrtes, H. M.; Da Silva Filho, J. I. **CAPet Para-Fuzzy: Saída Contínua e Sensível à Contradição para Sensores
 > Redundantes.** Unisanta Science and Technology (submetido, 2026).
@@ -41,8 +41,9 @@ python3 -m codigo.experimentos.saida_2d                                     # ~1
 ```
 
 Os arquivos de `resultados/` e `dados/` já estão no repositório, de modo que cada número do artigo pode ser
-conferido sem rodar as simulações. As sementes estão fixadas no código: série de referência com semente 7 e Monte Carlo com sementes 1000 a
-1499 (`estudo_caso.py`); `saida_2d.py` usa 200 execuções com a mesma convenção.
+conferido sem rodar as simulações. As sementes estão fixadas no código (série de referência: 7; Monte Carlo: 1000 a
+1499 em `estudo_caso.py`, 200 execuções com a mesma convenção em `saida_2d.py`), e uma nova execução reproduz os
+mesmos números.
 
 ## Dados externos
 
@@ -59,16 +60,6 @@ Levantadas em 24/12/2026 na máquina em que os arquivos de `resultados/` foram g
 |---|---|---|
 | Sistema | Linux 6.18 (WSL2), 16 núcleos | Monte Carlo com `multiprocessing.Pool` |
 | Python (cálculos) | 3.14.4, só biblioteca padrão | modelo, experimentos e dados |
-
-## Trabalhos de origem
-
-- Côrtes, H. M.; Santos, P. E.; Da Silva Filho, J. I. Cubic paraconsistent analysers with evidence filter and temporal
-  analysis. *Expert Systems with Applications*, v. 230, 120536, 2023. https://doi.org/10.1016/j.eswa.2023.120536
-- Da Silva Filho, J. I. *Lógica Para-Fuzzy*: um método de aplicação da lógica paraconsistente e fuzzy em sistemas de
-  controle híbridos. Santos: Paralogike, 2009.
-- Côrtes, H. M.; Santos, P. E.; Da Silva Filho, J. I. Monitoring electrical systems data-network equipment by means
-  of fuzzy and paraconsistent annotated logic. *Expert Systems with Applications*, v. 187, 115865, 2022.
-  https://doi.org/10.1016/j.eswa.2021.115865
 
 ## Licença e citação
 
