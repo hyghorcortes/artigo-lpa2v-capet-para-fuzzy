@@ -23,14 +23,17 @@ codigo/
   cpaet_pf.py       nó CAPet-PF (CAPet com o bloco Para-Fuzzy no lugar do para-analisador)
   varredura.py      varredura do reticulado: propriedades 1–4, lema de cobertura, pontos notáveis   -> resultados/varredura.json
   estudo_caso.py    série sintética de dois sensores, Monte Carlo (500 execuções), sensibilidade    -> resultados/estudo_caso.json, serie.json
-  dados_intel.py    baixa o Intel Lab Data e grava as medianas de 5 min dos motes 21, 22 e 23       -> dados/intel_motes.csv
+  dados_intel.py    baixa o Intel Lab Data e grava as medianas de 5 min dos motes 21, 22 e 23       -> dados/intel_lab/intel_motes.csv
   caso_real.py      caso real com os motes 21 e 22                                                  -> resultados/caso_real.json, serie_real.json
   rede_nos.py       rede de três nós CAPet-PF com os motes 21, 22 e 23                              -> resultados/rede_nos.json, serie_rede.json
-  dados_gas.py      baixa o UCI Gas Sensor Array Drift e extrai as exposições a etanol              -> dados/gas_drift.csv
+  dados_gas.py      baixa o UCI Gas Sensor Array Drift e extrai as exposições a etanol              -> dados/gas_drift/gas_drift.csv
   caso_gas.py       segundo caso real: sensores de gás réplica, 36 meses, ROC/AUC                   -> resultados/caso_gas.json, serie_gas.json
   saida_2d.py       saída bidimensional (Z_c, Z_ct): malha, costura da escala cíclica, Monte Carlo  -> resultados/saida_2d.json, serie_espelhada.json
   figuras.py        figuras do artigo a partir de resultados/*.json (fig1_capet_pf.tex: Figura 1, em TikZ)
-dados/              séries derivadas usadas no artigo (os brutos são baixados pelos scripts)
+dados/
+  intel_lab/        intel_motes.csv (série derivada, no git) e brutos/ (download, fora do git)
+  gas_drift/        gas_drift.csv (série derivada, no git) e brutos/ (download, fora do git)
+  LEIAME.md         descrição das colunas de cada arquivo
 resultados/         arquivos JSON com todos os números citados no texto, nas tabelas e nas figuras
 ```
 
@@ -41,8 +44,8 @@ Na raiz do repositório, com Python 3 (só a biblioteca padrão):
 ```bash
 python3 codigo/varredura.py
 python3 codigo/estudo_caso.py                                 # ~1–2 min (multiprocessing); `rapido` para um teste curto
-python3 codigo/dados_intel.py && python3 codigo/caso_real.py  # baixa 34 MB em dados/brutos/
-python3 codigo/dados_gas.py   && python3 codigo/caso_gas.py   # baixa o conjunto da UCI em dados/brutos/
+python3 codigo/dados_intel.py && python3 codigo/caso_real.py  # baixa 34 MB em dados/intel_lab/brutos/
+python3 codigo/dados_gas.py   && python3 codigo/caso_gas.py   # baixa 10 MB em dados/gas_drift/brutos/
 python3 codigo/rede_nos.py
 python3 codigo/saida_2d.py                                    # ~1 min
 ```
@@ -62,8 +65,8 @@ simulações. As sementes estão fixadas no código: série de referência com s
 
 | Conjunto | Origem | Script | Arquivo derivado |
 |---|---|---|---|
-| Intel Lab Data (54 motes, 2004) | db.csail.mit.edu/labdata | `codigo/dados_intel.py` | `dados/intel_motes.csv` (motes 21, 22 e 23, medianas de 5 min) |
-| Gas Sensor Array Drift at Different Concentrations (UCI, id 270) | archive.ics.uci.edu | `codigo/dados_gas.py` | `dados/gas_drift.csv` (13 910 exposições) |
+| Intel Lab Data (54 motes, 2004) | db.csail.mit.edu/labdata | `codigo/dados_intel.py` | `dados/intel_lab/intel_motes.csv` (motes 21, 22 e 23, medianas de 5 min) |
+| Gas Sensor Array Drift at Different Concentrations (UCI, id 270) | archive.ics.uci.edu | `codigo/dados_gas.py` | `dados/gas_drift/gas_drift.csv` (13 910 exposições) |
 
 ## Versões usadas nos resultados
 

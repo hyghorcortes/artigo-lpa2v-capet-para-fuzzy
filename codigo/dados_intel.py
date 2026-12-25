@@ -4,8 +4,8 @@ Fonte pública: http://db.csail.mit.edu/labdata/labdata.html (data.txt.gz, 2,3 m
 28/02 a 05/04/2004; colunas: data, hora, época, mote, temperatura °C, umidade, luz, tensão da bateria V).
 Os motes morrem por esgotamento da bateria e, antes de calar, a leitura de temperatura deriva para cima até
 saturar em 122,15 °C: uma deriva real de sensor seguida de falha total. Este script baixa o arquivo (se não
-estiver em dados/brutos/), seleciona os motes de interesse em uma janela e grava medianas de 5 minutos em
-dados/intel_motes.csv (bin, instante, temperatura e tensão por mote; vazio quando o mote não reportou no bin).
+estiver em dados/intel_lab/brutos/), seleciona os motes de interesse em uma janela e grava medianas de 5 minutos em
+dados/intel_lab/intel_motes.csv (bin, instante, temperatura e tensão por mote; vazio quando o mote não reportou no bin).
 Uso (na raiz): python3 codigo/dados_intel.py
 """
 import csv
@@ -16,9 +16,9 @@ import urllib.request
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
-BRUTO = RAIZ / "dados" / "brutos" / "intel_lab_data.txt.gz"
+BRUTO = RAIZ / "dados" / "intel_lab" / "brutos" / "intel_lab_data.txt.gz"
 URL = "http://db.csail.mit.edu/labdata/data.txt.gz"
-SAIDA = RAIZ / "dados" / "intel_motes.csv"
+SAIDA = RAIZ / "dados" / "intel_lab" / "intel_motes.csv"
 MOTES = (20, 21, 22, 23)
 INICIO, FIM = dt.datetime(2004, 3, 18), dt.datetime(2004, 3, 25)
 PASSO_MIN = 5

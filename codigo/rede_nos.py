@@ -35,7 +35,7 @@ LIMIAR_SUSP = 0.25           # suspeição acima disto, por PERSISTENCIA bins, m
 
 def carrega():
     linhas = []
-    with (RAIZ / "dados" / "intel_motes.csv").open(encoding="utf-8") as f:
+    with (RAIZ / "dados" / "intel_lab" / "intel_motes.csv").open(encoding="utf-8") as f:
         for r in csv.DictReader(f):
             ts = {k: r[f"t{m}"] for k, m in MOTES.items()}
             if all(ts.values()):

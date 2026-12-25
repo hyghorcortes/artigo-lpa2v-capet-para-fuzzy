@@ -31,8 +31,8 @@ referencias/*.pdf
 referencias/origem/*
 !referencias/origem/LEIAME.md
 
-# dados brutos baixados (Intel Lab, 34 MB): dados_intel.py baixa de novo
-dados/brutos/
+# dados brutos baixados (Intel Lab 34 MB, UCI 10 MB): dados_intel.py e dados_gas.py baixam de novo
+dados/*/brutos/
 
 # planos de trabalho (só na cópia local)
 planos/

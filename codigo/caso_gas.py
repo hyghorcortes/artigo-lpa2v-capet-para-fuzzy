@@ -1,5 +1,5 @@
 """Segundo caso real: duas réplicas do mesmo modelo de sensor de gás seguidas por 36 meses (UCI Gas Sensor Array
-Drift at Different Concentrations; dados/gas_drift.csv, gerado por dados_gas.py).
+Drift at Different Concentrations; dados/gas_drift/gas_drift.csv, gerado por dados_gas.py).
 
 Proposição: "a concentração de etanol está alta". Verdade: grau_v = rampa em log10(ppm) de 10 ppm (0) a 250 ppm
 (1), com saturação. Cada réplica é calibrada no lote 1 (meses 1–2) por mínimos quadrados de grau_v sobre
@@ -44,7 +44,7 @@ def grau_verdade(ppm, pmin=PPM_MIN, pmax=PPM_MAX):
 
 def carrega(gas=GAS):
     linhas = []
-    with (RAIZ / "dados" / "gas_drift.csv").open(encoding="utf-8") as f:
+    with (RAIZ / "dados" / "gas_drift" / "gas_drift.csv").open(encoding="utf-8") as f:
         for r in csv.DictReader(f):
             if int(r["gas"]) == gas:
                 linhas.append({"lote": int(r["lote"]), "ordem": int(r["ordem"]), "ppm": float(r["ppm"]),

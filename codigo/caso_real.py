@@ -1,7 +1,7 @@
 """Caso real: dois motes vizinhos do Intel Lab (21 e 22, a 5,8 m um do outro) num nó CAPet e num nó CAPet-PF.
 
 Proposição: "a temperatura ambiente está alta". Grau pela rampa linear de 18 °C (0) a 30 °C (1), com saturação;
-mote A = 21 dá mu, mote B = 22 dá lambda = 1 − grau(T_B). Medianas de 5 min (dados/intel_motes.csv, gerado por
+mote A = 21 dá mu, mote B = 22 dá lambda = 1 − grau(T_B). Medianas de 5 min (dados/intel_lab/intel_motes.csv, gerado por
 dados_intel.py), só os bins em que os dois motes reportaram. Entre 18 e 25/03/2004 o mote 21 deriva para cima
 até saturar em 122 °C (bateria esgotada) enquanto o 22 segue são por mais dois dias; depois o 22 faz o mesmo.
 Mesmas linhas de base do estudo sintético (estudo_caso.processa): Z_0, D_cr, EWMA, histerese.
@@ -26,7 +26,7 @@ def grau(t):
 
 def carrega():
     linhas = []
-    with (RAIZ / "dados" / "intel_motes.csv").open(encoding="utf-8") as f:
+    with (RAIZ / "dados" / "intel_lab" / "intel_motes.csv").open(encoding="utf-8") as f:
         for r in csv.DictReader(f):
             a, b = r[f"t{MOTE_A}"], r[f"t{MOTE_B}"]
             if a and b:
