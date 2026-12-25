@@ -1,6 +1,6 @@
 # CAPet Para-Fuzzy (CAPet-PF): código e dados do artigo
 
-Código e dados que reproduzem todos os números, tabelas e figuras do artigo
+Código e dados que reproduzem todos os números e tabelas do artigo
 
 > Côrtes, H. M.; Da Silva Filho, J. I. **CAPet Para-Fuzzy: Saída Contínua e Sensível à Contradição para Sensores
 > Redundantes.** Unisanta Science and Technology (submetido, 2026).
@@ -12,7 +12,7 @@ se alteram. A saída do nó é o grau μ_ER com a abstenção (CAPet) e o valor 
 (Para-Fuzzy).
 
 *English:* code and data of the paper "CPAet Para-Fuzzy: A Contradiction-Aware Continuous Readout for Redundant
-Sensors". The scripts use only the Python standard library; the figures use numpy, matplotlib and PyMuPDF.
+Sensors". The scripts use only the Python standard library.
 
 ## Estrutura
 
@@ -21,7 +21,6 @@ codigo/
   modelo/         cpaet.py (nó CAPet), para_fuzzy.py (bloco Para-Fuzzy), cpaet_pf.py (nó CAPet-PF)
   experimentos/   varredura.py, estudo_caso.py, caso_real.py, caso_gas.py, rede_nos.py, saida_2d.py  -> resultados/<experimento>/
   dados/          dados_intel.py, dados_gas.py (download e extração)                                  -> dados/<conjunto>/
-  figuras/        figuras.py (Figuras 2 a 7) e fig1_capet_pf.tex (Figura 1, TikZ)                      -> manuscrito/figuras/
   LEIAME.md       o que cada script faz e onde grava
 dados/            intel_lab/ e gas_drift/: CSV derivado (no git) e brutos/ (download, fora do git); ver dados/LEIAME.md
 resultados/       uma subpasta por experimento, com os JSON de números e de séries; ver resultados/LEIAME.md
@@ -41,13 +40,6 @@ python3 -m codigo.experimentos.rede_nos
 python3 -m codigo.experimentos.saida_2d                                     # ~1 min
 ```
 
-Figuras (numpy, matplotlib e PyMuPDF; a Figura 1 precisa de xelatex), numeradas como no artigo:
-
-```bash
-uv run --no-project --with numpy --with matplotlib --with pymupdf python -m codigo.figuras.figuras        # todas
-uv run --no-project --with numpy --with matplotlib --with pymupdf python -m codigo.figuras.figuras 3 4    # só as Figuras 3 e 4
-```
-
 Os arquivos de `resultados/` e `dados/` já estão no repositório: as figuras podem ser geradas sem rodar as
 simulações. As sementes estão fixadas no código: série de referência com semente 7 e Monte Carlo com sementes 1000 a
 1499 (`estudo_caso.py`); `saida_2d.py` usa 200 execuções com a mesma convenção.
@@ -61,17 +53,12 @@ simulações. As sementes estão fixadas no código: série de referência com s
 
 ## Versões usadas nos resultados
 
-Levantadas em 24/12/2026 na máquina em que os arquivos de `resultados/` e as figuras foram gerados.
+Levantadas em 24/12/2026 na máquina em que os arquivos de `resultados/` foram gerados.
 
 | Componente | Versão | Uso |
 |---|---|---|
 | Sistema | Linux 6.18 (WSL2), 16 núcleos | Monte Carlo com `multiprocessing.Pool` |
 | Python (cálculos) | 3.14.4, só biblioteca padrão | modelo, experimentos e dados |
-| Python (figuras, via `uv run --no-project`) | 3.12.15 | `codigo/figuras/figuras.py` |
-| numpy | 2.5.5 | figuras |
-| matplotlib | 3.11.2 | figuras |
-| PyMuPDF (`pymupdf`) | 2.3 | conversão PDF → PNG das figuras |
-| TeX Live 2026 (xelatex) | pdfTeX 1.40.29 | Figura 1 (TikZ) |
 
 ## Trabalhos de origem
 

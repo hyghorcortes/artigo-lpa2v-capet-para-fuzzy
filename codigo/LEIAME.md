@@ -1,6 +1,6 @@
 # Código
 
-Pacote `codigo`, em Python 3 com a biblioteca padrão (só `figuras/` usa numpy, matplotlib e PyMuPDF). Tudo roda a
+Pacote `codigo`, em Python 3 só com a biblioteca padrão. Tudo roda a
 partir da raiz do repositório com `python3 -m codigo.<pasta>.<script>`; ordem e tempos no README da raiz.
 
 | Pasta | Arquivo | O que faz | Saída |
@@ -16,8 +16,6 @@ partir da raiz do repositório com `python3 -m codigo.<pasta>.<script>`; ordem e
 | `experimentos/` | `saida_2d.py` | saída bidimensional (Z_c, Z_ct), costura da escala cíclica, série espelhada (usada em A.3) | `resultados/saida_2d/` |
 | `dados/` | `dados_intel.py` | baixa o Intel Lab Data e grava as medianas de 5 min | `dados/intel_lab/` |
 | `dados/` | `dados_gas.py` | baixa o Gas Sensor Array Drift (UCI) e extrai as exposições | `dados/gas_drift/` |
-| `figuras/` | `figuras.py` | Figuras 2 a 7 a partir de `resultados/`; compila a Figura 1 | `manuscrito/figuras/` |
-| `figuras/` | `fig1_capet_pf.tex` | Figura 1 (cadeia do nó) em TikZ, compilada por `figuras.py` com xelatex | — |
 
 Dependências entre os módulos: `experimentos/` importa `modelo/`; `caso_real`, `caso_gas`, `rede_nos` e `saida_2d`
 reutilizam funções de `estudo_caso` (métricas e processamento da série).

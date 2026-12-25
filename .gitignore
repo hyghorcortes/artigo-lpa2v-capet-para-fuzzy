@@ -36,3 +36,6 @@ planos/
 # manuscrito (docx, PDF, figuras e os scripts que o montam): só na cópia local; o repositório público tem só o
 # código e os dados que reproduzem os resultados do artigo
 manuscrito/
+
+# scripts das figuras do artigo: só na cópia local
+codigo/figuras/
