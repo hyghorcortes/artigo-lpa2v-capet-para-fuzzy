@@ -37,3 +37,16 @@ dados/brutos/
 # planos de trabalho (só na cópia local)
 planos/
 *.spl
+
+# manuscritos e scripts que só montam o manuscrito: ficam só na cópia local (o repositório público tem só o
+# código e os dados que reproduzem os resultados do artigo)
+manuscrito/
+manuscrito_q1/
+referencias/
+codigo/gera_artigo.py
+codigo/docx_unisanta.py
+codigo/word_pdf.py
+codigo/gera_modelo.py
+codigo/numeros_tex.py
+codigo/numeros_metodo_tex.py
+codigo/numeros_resultados_tex.py
