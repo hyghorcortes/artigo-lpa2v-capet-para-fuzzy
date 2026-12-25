@@ -15,7 +15,7 @@ authors:
   - family-names: "Da Silva Filho"
     given-names: "João Inácio"
     affiliation: "Grupo de Lógica Paraconsistente Aplicada (GLPA), Universidade Santa Cecília (UNISANTA), Santos, Brasil"
-repository-code: "https://github.com/hyghorcortes/artigo-lpa2v-capet-para-fuzzy"
+repository-code: "https://github.com/hyghorcortes/capet-pf"
 license: MIT
 version: "1.0.0"
 date-released: "2026-12-25"
