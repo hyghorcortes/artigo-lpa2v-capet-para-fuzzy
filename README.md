@@ -17,24 +17,14 @@ Sensors". The scripts use only the Python standard library; the figures use nump
 ## Estrutura
 
 ```
-codigo/
-  cpaet.py          nó CAPet (Côrtes, Santos e Da Silva Filho, 2023), sem alteração
-  para_fuzzy.py     bloco Para-Fuzzy com valores de controle ajustáveis (pertinências, regras, COG, saída 2D)
-  cpaet_pf.py       nó CAPet-PF (CAPet com o bloco Para-Fuzzy no lugar do para-analisador)
-  varredura.py      varredura do reticulado: propriedades 1–4, lema de cobertura, pontos notáveis   -> resultados/varredura.json
-  estudo_caso.py    série sintética de dois sensores, Monte Carlo (500 execuções), sensibilidade    -> resultados/estudo_caso.json, serie.json
-  dados_intel.py    baixa o Intel Lab Data e grava as medianas de 5 min dos motes 21, 22 e 23       -> dados/intel_lab/intel_motes.csv
-  caso_real.py      caso real com os motes 21 e 22                                                  -> resultados/caso_real.json, serie_real.json
-  rede_nos.py       rede de três nós CAPet-PF com os motes 21, 22 e 23                              -> resultados/rede_nos.json, serie_rede.json
-  dados_gas.py      baixa o UCI Gas Sensor Array Drift e extrai as exposições a etanol              -> dados/gas_drift/gas_drift.csv
-  caso_gas.py       segundo caso real: sensores de gás réplica, 36 meses, ROC/AUC                   -> resultados/caso_gas.json, serie_gas.json
-  saida_2d.py       saída bidimensional (Z_c, Z_ct): malha, costura da escala cíclica, Monte Carlo  -> resultados/saida_2d.json, serie_espelhada.json
-  figuras.py        figuras do artigo a partir de resultados/*.json (fig1_capet_pf.tex: Figura 1, em TikZ)
-dados/
-  intel_lab/        intel_motes.csv (série derivada, no git) e brutos/ (download, fora do git)
-  gas_drift/        gas_drift.csv (série derivada, no git) e brutos/ (download, fora do git)
-  LEIAME.md         descrição das colunas de cada arquivo
-resultados/         arquivos JSON com todos os números citados no texto, nas tabelas e nas figuras
+codigo/        scripts, agrupados em modelo, experimentos, dados e figuras (ver codigo/LEIAME.md)
+  cpaet.py  para_fuzzy.py  cpaet_pf.py                 nó CAPet, bloco Para-Fuzzy e nó CAPet-PF
+  varredura.py  estudo_caso.py  caso_real.py
+  caso_gas.py  rede_nos.py  saida_2d.py                experimentos  -> resultados/<experimento>/
+  dados_intel.py  dados_gas.py                         download dos dados  -> dados/<conjunto>/
+  figuras.py  fig1_capet_pf.tex                        Figuras 1 a 7, numeradas como no artigo
+dados/         intel_lab/ e gas_drift/, cada um com o CSV derivado (no git) e brutos/ (download, fora do git); ver dados/LEIAME.md
+resultados/    uma subpasta por experimento, com os JSON de números e de séries; ver resultados/LEIAME.md
 ```
 
 ## Como reproduzir
@@ -54,11 +44,11 @@ Figuras (numpy, matplotlib e PyMuPDF; a Figura 1 precisa de xelatex):
 
 ```bash
 uv run --no-project --with numpy --with matplotlib --with pymupdf python codigo/figuras.py        # todas
-uv run --no-project --with numpy --with matplotlib --with pymupdf python codigo/figuras.py 3 4    # só algumas
+uv run --no-project --with numpy --with matplotlib --with pymupdf python codigo/figuras.py 3 4    # só as Figuras 3 e 4
 ```
 
 Os arquivos de `resultados/` e `dados/` já estão no repositório: as figuras podem ser geradas sem rodar as
-simulações. As sementes estão fixadas no código: série de referência com semente 7 e Monte Carlo com sementes 1000 a
+simulações. Cada script grava na sua subpasta de `resultados/` e cada figura sai com o número que tem no artigo. As sementes estão fixadas no código: série de referência com semente 7 e Monte Carlo com sementes 1000 a
 1499 (`estudo_caso.py`); `saida_2d.py` usa 200 execuções com a mesma convenção.
 
 ## Dados externos
@@ -70,7 +60,7 @@ simulações. As sementes estão fixadas no código: série de referência com s
 
 ## Versões usadas nos resultados
 
-Levantadas em 24/12/2026 na máquina em que `resultados/*.json` e as figuras foram gerados.
+Levantadas em 24/12/2026 na máquina em que os arquivos de `resultados/` e as figuras foram gerados.
 
 | Componente | Versão | Uso |
 |---|---|---|

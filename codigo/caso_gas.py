@@ -225,10 +225,11 @@ def main():
                                            "eam_mu_er_fim": r2["lotes_6_10"]["eam_mu_er"], "abstencao_fim": r2["lotes_6_10"]["fracao_abstencao"],
                                            "dct_abs_fim": r2["lotes_6_10"]["dct_abs_medio"], "trocas_pa": r2["total"]["trocas_pa"],
                                            "trocas_dominante": r2["total"]["trocas_dominante"]})
-    (RAIZ / "resultados" / "caso_gas.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
+    (RAIZ / "resultados" / "caso_gas").mkdir(parents=True, exist_ok=True)
+    (RAIZ / "resultados" / "caso_gas" / "caso_gas.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
     chaves = ("t", "lote", "ppm", "grau_v", "grau_a", "grau_b", "dc", "dct", "m_aj", "abst", "estado", "mu_er", "dcr",
               "z", "z_pa", "z0", "zc", "zct", "r", "z_circ", "estado_h3", "z_pa_h3")
-    (RAIZ / "resultados" / "serie_gas.json").write_text(json.dumps([{k: x[k] for k in chaves} for x in serie], ensure_ascii=False), encoding="utf-8")
+    (RAIZ / "resultados" / "caso_gas" / "serie_gas.json").write_text(json.dumps([{k: x[k] for k in chaves} for x in serie], ensure_ascii=False), encoding="utf-8")
     print("calibração", cal)
     for L in res["lotes"].values():
         print(f"lote {L['lote']:2d} meses {L['meses']:5s} n={L['amostras']:4d} ppm~{L['ppm_mediana']:5.0f} | EAM A {L['eam_a']:.3f} B {L['eam_b']:.3f} "

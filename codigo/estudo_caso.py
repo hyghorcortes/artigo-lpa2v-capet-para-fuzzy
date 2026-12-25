@@ -312,10 +312,10 @@ def main():
     res["monte_carlo"] = monte_carlo(50 if rapido else 500)
     res["sensibilidade_parametros"] = sensibilidade_parametros(20 if rapido else 100)
     res["custo_us"] = custo()
-    (RAIZ / "resultados").mkdir(exist_ok=True)
-    (RAIZ / "resultados" / "estudo_caso.json").write_text(json.dumps(res, indent=1, ensure_ascii=False),
+    (RAIZ / "resultados" / "estudo_caso").mkdir(parents=True, exist_ok=True)
+    (RAIZ / "resultados" / "estudo_caso" / "estudo_caso.json").write_text(json.dumps(res, indent=1, ensure_ascii=False),
                                                           encoding="utf-8")
-    (RAIZ / "resultados" / "serie.json").write_text(json.dumps(serie, ensure_ascii=False), encoding="utf-8")
+    (RAIZ / "resultados" / "estudo_caso" / "serie.json").write_text(json.dumps(serie, ensure_ascii=False), encoding="utf-8")
     print("súbito", res["subito"])
     print("atrasos no súbito (Monte Carlo)", res["monte_carlo"]["atrasos_subito"])
     for nome, d in res["monte_carlo"]["trechos"].items():

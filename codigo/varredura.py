@@ -190,8 +190,8 @@ def main():
            "notaveis": {str(m): notaveis(m) for m in ALTURAS},
            "p1": p1(), "p2": {str(m): p2(m) for m in ALTURAS}, "p3": p3(),
            "p4": {str(m): p4(m) for m in ALTURAS}}
-    (RAIZ / "resultados").mkdir(exist_ok=True)
-    (RAIZ / "resultados" / "varredura.json").write_text(json.dumps(res, indent=1, ensure_ascii=False),
+    (RAIZ / "resultados" / "varredura").mkdir(parents=True, exist_ok=True)
+    (RAIZ / "resultados" / "varredura" / "varredura.json").write_text(json.dumps(res, indent=1, ensure_ascii=False),
                                                         encoding="utf-8")
     print("sem regra:", res["sem_regra"])
     print("COG x singleton:", res["cog_vs_singleton"])

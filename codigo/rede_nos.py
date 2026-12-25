@@ -249,9 +249,10 @@ def main():
            "diagnostico": {n: metricas_diag(serie[i:f]) for n, i, f in fs},
            "atrasos": {c: atrasos(serie, ev, c) for c in COMPOSICOES},
            "falso_acordo": falso_acordo(serie, ev)}
-    (RAIZ / "resultados" / "rede_nos.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
+    (RAIZ / "resultados" / "rede_nos").mkdir(parents=True, exist_ok=True)
+    (RAIZ / "resultados" / "rede_nos" / "rede_nos.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
     leve = [{k: v for k, v in l.items()} for l in serie]
-    (RAIZ / "resultados" / "serie_rede.json").write_text(json.dumps(leve, ensure_ascii=False), encoding="utf-8")
+    (RAIZ / "resultados" / "rede_nos" / "serie_rede.json").write_text(json.dumps(leve, ensure_ascii=False), encoding="utf-8")
     print("eventos", res["eventos"])
     print("fases", [(n, i, f) for n, i, f in fs])
     for c in COMPOSICOES:

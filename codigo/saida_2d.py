@@ -197,14 +197,14 @@ def main():
     # caso real
     bruto = CR.carrega()
     real = completa(EC.processa([(CR.grau(x["ta"]), CR.grau(x["tb"])) for x in bruto], extras=bruto))
-    cr = json.loads((RAIZ / "resultados" / "caso_real.json").read_text(encoding="utf-8"))
+    cr = json.loads((RAIZ / "resultados" / "caso_real" / "caso_real.json").read_text(encoding="utf-8"))
     trechos_real = [(k, v["inicio"], v["fim"]) for k, v in cr["trechos"].items()]
     res["series"]["intel"] = por_trecho(real, trechos_real)
     res["monte_carlo"] = {k: monte_carlo(20 if rapido else 200, esp) for k, esp in (("sintetico", False), ("espelhado", True))}
-    (RAIZ / "resultados").mkdir(exist_ok=True)
-    (RAIZ / "resultados" / "saida_2d.json").write_text(json.dumps(res, indent=1, ensure_ascii=False), encoding="utf-8")
+    (RAIZ / "resultados" / "saida_2d").mkdir(parents=True, exist_ok=True)
+    (RAIZ / "resultados" / "saida_2d" / "saida_2d.json").write_text(json.dumps(res, indent=1, ensure_ascii=False), encoding="utf-8")
     chaves = ("t", "dc", "dct", "m_aj", "abst", "estado", "z", "z_pa", "z0", "dcr", "zc", "zct", "r", "z_circ", "ta", "tb", "tp")
-    (RAIZ / "resultados" / "serie_espelhada.json").write_text(
+    (RAIZ / "resultados" / "saida_2d" / "serie_espelhada.json").write_text(
         json.dumps([{k: x[k] for k in chaves if k in x} for x in series["espelhado"]], ensure_ascii=False), encoding="utf-8")
     for m in ALTURAS:
         a = res["malha"][str(m)]

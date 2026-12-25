@@ -102,8 +102,9 @@ def main():
                                            "normal_passo_z_pa": mn["passo_medio_z_pa"], "normal_salto_max_z": mn["salto_max_z"],
                                            "normal_m_aj": mn["m_aj_medio"], "deriva_trocas_pa": md["trocas_pa"],
                                            "deriva_abstencoes": md["abstencoes"], "bins_ate_abstencao": None if ab is None else ab - ev["deriva_a"]})
-    (RAIZ / "resultados" / "caso_real.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
-    (RAIZ / "resultados" / "serie_real.json").write_text(json.dumps(serie, ensure_ascii=False), encoding="utf-8")
+    (RAIZ / "resultados" / "caso_real").mkdir(parents=True, exist_ok=True)
+    (RAIZ / "resultados" / "caso_real" / "caso_real.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
+    (RAIZ / "resultados" / "caso_real" / "serie_real.json").write_text(json.dumps(serie, ensure_ascii=False), encoding="utf-8")
     print("eventos", ev)
     for nome, m in res["trechos"].items():
         print(f"{nome:12s} {m['inicio']:4d}-{m['fim']:4d} {m['instante_inicio']}..{m['instante_fim']} n={m['amostras']:4d} "
