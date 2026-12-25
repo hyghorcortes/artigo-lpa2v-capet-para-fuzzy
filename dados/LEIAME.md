@@ -6,7 +6,7 @@ versionado no git; a subpasta `brutos/` recebe o download original e fica fora d
 ## intel_lab/
 
 Intel Berkeley Research Lab Data (Madden, 2004), 54 motes Mica2Dot com leituras a cada 31 s, de 28/02 a 05/04/2004.
-Origem: http://db.csail.mit.edu/labdata/labdata.html. Gerado por `codigo/dados_intel.py`.
+Origem: http://db.csail.mit.edu/labdata/labdata.html. Gerado por `codigo/dados/dados_intel.py`.
 
 - `intel_motes.csv`: medianas de 5 min dos motes 20 a 23, de 18/03 a 25/03/2004 (o artigo usa 21, 22 e 23).
 
@@ -23,7 +23,7 @@ Origem: http://db.csail.mit.edu/labdata/labdata.html. Gerado por `codigo/dados_i
 
 Gas Sensor Array Drift Dataset at Different Concentrations (Vergara et al., 2012; Rodriguez-Lujan et al., 2014),
 UCI Machine Learning Repository, id 270: 13 910 exposições de 16 sensores de óxido metálico a seis gases, em dez lotes
-ao longo de 36 meses. Origem: https://archive.ics.uci.edu/dataset/270. Gerado por `codigo/dados_gas.py`.
+ao longo de 36 meses. Origem: https://archive.ics.uci.edu/dataset/270. Gerado por `codigo/dados/dados_gas.py`.
 
 - `gas_drift.csv`: uma linha por exposição.
 

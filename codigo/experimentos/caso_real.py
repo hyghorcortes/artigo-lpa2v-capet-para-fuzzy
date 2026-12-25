@@ -5,15 +5,15 @@ mote A = 21 dá mu, mote B = 22 dá lambda = 1 − grau(T_B). Medianas de 5 min 
 dados_intel.py), só os bins em que os dois motes reportaram. Entre 18 e 25/03/2004 o mote 21 deriva para cima
 até saturar em 122 °C (bateria esgotada) enquanto o 22 segue são por mais dois dias; depois o 22 faz o mesmo.
 Mesmas linhas de base do estudo sintético (estudo_caso.processa): Z_0, D_cr, EWMA, histerese.
-Uso (na raiz): python3 codigo/caso_real.py  ->  resultados/caso_real.json e resultados/serie_real.json
+Uso (na raiz): python3 -m codigo.experimentos.caso_real  ->  resultados/caso_real/
 """
 import csv
 import json
 from pathlib import Path
 
-from estudo_caso import metricas, processa, HISTERESES
+from codigo.experimentos.estudo_caso import metricas, processa, HISTERESES
 
-RAIZ = Path(__file__).resolve().parent.parent
+RAIZ = Path(__file__).resolve().parents[2]
 MOTE_A, MOTE_B = 21, 22
 T_MIN, T_MAX = 18.0, 30.0
 LIMIAR_DERIVA, PERSISTENCIA = 2.0, 12        # |T_A − T_B| > 2 °C por 12 bins (1 h) marca o início da deriva

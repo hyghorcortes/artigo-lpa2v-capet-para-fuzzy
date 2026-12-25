@@ -6,7 +6,7 @@ Os motes morrem por esgotamento da bateria e, antes de calar, a leitura de tempe
 saturar em 122,15 °C: uma deriva real de sensor seguida de falha total. Este script baixa o arquivo (se não
 estiver em dados/intel_lab/brutos/), seleciona os motes de interesse em uma janela e grava medianas de 5 minutos em
 dados/intel_lab/intel_motes.csv (bin, instante, temperatura e tensão por mote; vazio quando o mote não reportou no bin).
-Uso (na raiz): python3 codigo/dados_intel.py
+Uso (na raiz): python3 -m codigo.dados.dados_intel
 """
 import csv
 import datetime as dt
@@ -15,7 +15,7 @@ import statistics
 import urllib.request
 from pathlib import Path
 
-RAIZ = Path(__file__).resolve().parent.parent
+RAIZ = Path(__file__).resolve().parents[2]
 BRUTO = RAIZ / "dados" / "intel_lab" / "brutos" / "intel_lab_data.txt.gz"
 URL = "http://db.csail.mit.edu/labdata/data.txt.gz"
 SAIDA = RAIZ / "dados" / "intel_lab" / "intel_motes.csv"

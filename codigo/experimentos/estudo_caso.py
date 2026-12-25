@@ -27,17 +27,17 @@ Métricas, por trecho: trocas de estado do para-analisador e do estado dominante
 |dZ|, |dZ_0|, |dD_cr| e |dZ_PA| (Z_PA = posição do estado discreto na escala de Z), abstenções. A sensibilidade
 repete o patamar (amostras 160-259) para T_alta em {90, 93, 96} °C em 100 execuções; o Monte Carlo repete a série
 inteira em 100 execuções (média e desvio-padrão por trecho; atrasos de detecção no desvio súbito).
-Só a biblioteca padrão.  Uso (na raiz):  python3 codigo/estudo_caso.py
-Grava resultados/estudo_caso.json (métricas) e resultados/serie.json (série da figura).
+Só a biblioteca padrão.  Uso (na raiz):  python3 -m codigo.experimentos.estudo_caso
+Grava resultados/estudo_caso/ (métricas) e resultados/serie.json (série da figura).
 """
 import json
 import random
 from pathlib import Path
 
-from cpaet_pf import NoCPAetPF
-from para_fuzzy import centro_discreto, para_fuzzy
+from codigo.modelo.cpaet_pf import NoCPAetPF
+from codigo.modelo.para_fuzzy import centro_discreto, para_fuzzy
 
-RAIZ = Path(__file__).resolve().parent.parent
+RAIZ = Path(__file__).resolve().parents[2]
 T_MIN, T_MAX = 60.0, 100.0
 T_NORMAL, T_ALTA = 63.0, 90.0
 T_DEGRAU = 96.0
@@ -201,7 +201,7 @@ def subito(serie, i=320, f=360):
 def custo(n=20000):
     """Tempo médio por anotação do nó CAPet-PF e do nó CAPet, em microssegundos (CPython)."""
     import time
-    from cpaet import NoCPAet
+    from codigo.modelo.cpaet import NoCPAet
     rnd = random.Random(1)
     pares = [(rnd.random(), rnd.random()) for _ in range(n)]
     out = {}

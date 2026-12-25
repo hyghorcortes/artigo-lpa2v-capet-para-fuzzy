@@ -17,46 +17,47 @@ Sensors". The scripts use only the Python standard library; the figures use nump
 ## Estrutura
 
 ```
-codigo/        scripts, agrupados em modelo, experimentos, dados e figuras (ver codigo/LEIAME.md)
-  cpaet.py  para_fuzzy.py  cpaet_pf.py                 nó CAPet, bloco Para-Fuzzy e nó CAPet-PF
-  varredura.py  estudo_caso.py  caso_real.py
-  caso_gas.py  rede_nos.py  saida_2d.py                experimentos  -> resultados/<experimento>/
-  dados_intel.py  dados_gas.py                         download dos dados  -> dados/<conjunto>/
-  figuras.py  fig1_capet_pf.tex                        Figuras 1 a 7, numeradas como no artigo
-dados/         intel_lab/ e gas_drift/, cada um com o CSV derivado (no git) e brutos/ (download, fora do git); ver dados/LEIAME.md
-resultados/    uma subpasta por experimento, com os JSON de números e de séries; ver resultados/LEIAME.md
+codigo/
+  modelo/         cpaet.py (nó CAPet), para_fuzzy.py (bloco Para-Fuzzy), cpaet_pf.py (nó CAPet-PF)
+  experimentos/   varredura.py, estudo_caso.py, caso_real.py, caso_gas.py, rede_nos.py, saida_2d.py  -> resultados/<experimento>/
+  dados/          dados_intel.py, dados_gas.py (download e extração)                                  -> dados/<conjunto>/
+  figuras/        figuras.py (Figuras 2 a 7) e fig1_capet_pf.tex (Figura 1, TikZ)                      -> manuscrito/figuras/
+  LEIAME.md       o que cada script faz e onde grava
+dados/            intel_lab/ e gas_drift/: CSV derivado (no git) e brutos/ (download, fora do git); ver dados/LEIAME.md
+resultados/       uma subpasta por experimento, com os JSON de números e de séries; ver resultados/LEIAME.md
 ```
 
 ## Como reproduzir
 
-Na raiz do repositório, com Python 3 (só a biblioteca padrão):
+Na raiz do repositório, com Python 3 (só a biblioteca padrão). Os scripts são módulos do pacote `codigo` e rodam
+com `python3 -m`:
 
 ```bash
-python3 codigo/varredura.py
-python3 codigo/estudo_caso.py                                 # ~1–2 min (multiprocessing); `rapido` para um teste curto
-python3 codigo/dados_intel.py && python3 codigo/caso_real.py  # baixa 34 MB em dados/intel_lab/brutos/
-python3 codigo/dados_gas.py   && python3 codigo/caso_gas.py   # baixa 10 MB em dados/gas_drift/brutos/
-python3 codigo/rede_nos.py
-python3 codigo/saida_2d.py                                    # ~1 min
+python3 -m codigo.experimentos.varredura
+python3 -m codigo.experimentos.estudo_caso                                  # ~1–2 min (multiprocessing); `rapido` para um teste curto
+python3 -m codigo.dados.dados_intel && python3 -m codigo.experimentos.caso_real   # baixa 34 MB em dados/intel_lab/brutos/
+python3 -m codigo.dados.dados_gas   && python3 -m codigo.experimentos.caso_gas    # baixa 10 MB em dados/gas_drift/brutos/
+python3 -m codigo.experimentos.rede_nos
+python3 -m codigo.experimentos.saida_2d                                     # ~1 min
 ```
 
-Figuras (numpy, matplotlib e PyMuPDF; a Figura 1 precisa de xelatex):
+Figuras (numpy, matplotlib e PyMuPDF; a Figura 1 precisa de xelatex), numeradas como no artigo:
 
 ```bash
-uv run --no-project --with numpy --with matplotlib --with pymupdf python codigo/figuras.py        # todas
-uv run --no-project --with numpy --with matplotlib --with pymupdf python codigo/figuras.py 3 4    # só as Figuras 3 e 4
+uv run --no-project --with numpy --with matplotlib --with pymupdf python -m codigo.figuras.figuras        # todas
+uv run --no-project --with numpy --with matplotlib --with pymupdf python -m codigo.figuras.figuras 3 4    # só as Figuras 3 e 4
 ```
 
 Os arquivos de `resultados/` e `dados/` já estão no repositório: as figuras podem ser geradas sem rodar as
-simulações. Cada script grava na sua subpasta de `resultados/` e cada figura sai com o número que tem no artigo. As sementes estão fixadas no código: série de referência com semente 7 e Monte Carlo com sementes 1000 a
+simulações. As sementes estão fixadas no código: série de referência com semente 7 e Monte Carlo com sementes 1000 a
 1499 (`estudo_caso.py`); `saida_2d.py` usa 200 execuções com a mesma convenção.
 
 ## Dados externos
 
 | Conjunto | Origem | Script | Arquivo derivado |
 |---|---|---|---|
-| Intel Lab Data (54 motes, 2004) | db.csail.mit.edu/labdata | `codigo/dados_intel.py` | `dados/intel_lab/intel_motes.csv` (motes 21, 22 e 23, medianas de 5 min) |
-| Gas Sensor Array Drift at Different Concentrations (UCI, id 270) | archive.ics.uci.edu | `codigo/dados_gas.py` | `dados/gas_drift/gas_drift.csv` (13 910 exposições) |
+| Intel Lab Data (54 motes, 2004) | db.csail.mit.edu/labdata | `codigo/dados/dados_intel.py` | `dados/intel_lab/intel_motes.csv` (motes 21, 22 e 23, medianas de 5 min) |
+| Gas Sensor Array Drift at Different Concentrations (UCI, id 270) | archive.ics.uci.edu | `codigo/dados/dados_gas.py` | `dados/gas_drift/gas_drift.csv` (13 910 exposições) |
 
 ## Versões usadas nos resultados
 
@@ -65,8 +66,8 @@ Levantadas em 24/12/2026 na máquina em que os arquivos de `resultados/` e as fi
 | Componente | Versão | Uso |
 |---|---|---|
 | Sistema | Linux 6.18 (WSL2), 16 núcleos | Monte Carlo com `multiprocessing.Pool` |
-| Python (cálculos) | 3.14.4, só biblioteca padrão | `codigo/*.py`, exceto `figuras.py` |
-| Python (figuras, via `uv run --no-project`) | 3.12.15 | `codigo/figuras.py` |
+| Python (cálculos) | 3.14.4, só biblioteca padrão | modelo, experimentos e dados |
+| Python (figuras, via `uv run --no-project`) | 3.12.15 | `codigo/figuras/figuras.py` |
 | numpy | 2.5.5 | figuras |
 | matplotlib | 3.11.2 | figuras |
 | PyMuPDF (`pymupdf`) | 2.3 | conversão PDF → PNG das figuras |

@@ -7,7 +7,7 @@ Os 16 sensores são quatro unidades de cada um de quatro modelos (TGS2600, TGS26
 agrupamento por réplica foi conferido pela correlação de log|ΔR| no lote 1: {s1, s2, s9, s10}, {s3, s4, s11, s12},
 {s5, s6, s13, s14} e {s7, s8, s15, s16}. Lotes e meses (Vergara et al., 2012): 1: 1–2; 2: 3–10; 3: 11–13; 4: 14–15;
 5: 16; 6: 17–20; 7: 21; 8: 22–23; 9: 24–30; 10: 36.
-Uso (na raiz): python3 codigo/dados_gas.py   (o zip de 10 MB fica em dados/gas_drift/brutos/, fora do git)
+Uso (na raiz): python3 -m codigo.dados.dados_gas   (o zip de 10 MB fica em dados/gas_drift/brutos/, fora do git)
 """
 import csv
 import io
@@ -15,7 +15,7 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
-RAIZ = Path(__file__).resolve().parent.parent
+RAIZ = Path(__file__).resolve().parents[2]
 URL = "https://archive.ics.uci.edu/static/public/270/gas+sensor+array+drift+dataset+at+different+concentrations.zip"
 ZIP = RAIZ / "dados" / "gas_drift" / "brutos" / "gas_sensor_array_drift_conc.zip"
 CSV = RAIZ / "dados" / "gas_drift" / "gas_drift.csv"

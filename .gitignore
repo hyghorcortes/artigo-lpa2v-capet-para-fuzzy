@@ -33,7 +33,6 @@ dados/*/brutos/
 planos/
 *.spl
 
-# manuscrito e scripts que só montam o manuscrito: ficam só na cópia local (o repositório público tem só o
-# código e os dados que reproduzem os resultados do artigo)
+# manuscrito (docx, PDF, figuras e os scripts que o montam): só na cópia local; o repositório público tem só o
+# código e os dados que reproduzem os resultados do artigo
 manuscrito/
-codigo/manuscrito/

@@ -13,8 +13,8 @@ módulo R e o Z circular. Só a biblioteca padrão.
 """
 from dataclasses import dataclass
 
-from cpaet import NoCPAet, Saida
-from para_fuzzy import centro_discreto, para_fuzzy
+from codigo.modelo.cpaet import NoCPAet, Saida
+from codigo.modelo.para_fuzzy import centro_discreto, para_fuzzy
 
 
 @dataclass

@@ -1,7 +1,7 @@
 """Figuras do artigo, a partir de resultados/ e do próprio bloco Para-Fuzzy. Numeração igual à do artigo.
 
-Uso (na raiz):  uv run --no-project --with numpy --with matplotlib --with pymupdf python codigo/figuras.py [1 ... 7]
-A Figura 1 é TikZ (codigo/fig1_capet_pf.tex) e precisa do xelatex.
+Uso (na raiz):  uv run --no-project --with numpy --with matplotlib --with pymupdf python -m codigo.figuras.figuras [1 ... 7]
+A Figura 1 é TikZ (codigo/figuras/fig1_capet_pf.tex) e precisa do xelatex.
 Grava em manuscrito/figuras/ cada figura em PNG (600 dpi, reserva), PDF (vetorial) e SVG (embutido no Word):
   fig1_capet_pf       cadeia do nó CAPet-PF (TikZ)
   fig2_reticulados    reticulados do CAPet para três alturas de corte, com as regiões do para-analisador
@@ -21,12 +21,11 @@ import matplotlib.pyplot as plt                     # noqa: E402
 import numpy as np                                  # noqa: E402
 from matplotlib import font_manager                 # noqa: E402
 
-RAIZ = Path(__file__).resolve().parent.parent
+RAIZ = Path(__file__).resolve().parents[2]
 FIG = RAIZ / "manuscrito" / "figuras"
 CM = 1 / 2.54
-sys.path.insert(0, str(RAIZ / "codigo"))
-from para_fuzzy import CICLO                        # noqa: E402
-from cpaet import estado as estado_pa               # noqa: E402
+from codigo.modelo.para_fuzzy import CICLO                        # noqa: E402
+from codigo.modelo.cpaet import estado as estado_pa               # noqa: E402
 
 # Estilo das figuras: o do livro IARAP (Da Silva Filho): traço preto sobre branco, sem cor, texto em Arial,
 # eixos abertos com seta, legendas fora da área dos dados. As séries distinguem-se por tracejado e espessura.
@@ -90,7 +89,7 @@ def fig1():
     import subprocess
     import tempfile
     import pymupdf
-    fonte = RAIZ / "codigo" / "fig1_capet_pf.tex"
+    fonte = RAIZ / "codigo" / "figuras" / "fig1_capet_pf.tex"
     with tempfile.TemporaryDirectory() as tmp:
         r = subprocess.run(["xelatex", "-interaction=nonstopmode", "-halt-on-error", f"-output-directory={tmp}",
                             str(fonte)], capture_output=True, text=True)

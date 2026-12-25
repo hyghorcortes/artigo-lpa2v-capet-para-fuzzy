@@ -17,7 +17,7 @@ Este script mede:
                trocados: contradição negativa, lado de ⊥, onde a costura está) e o caso real do Intel Lab:
                por trecho, maior passo de Z, de Z_circ e do vetor, fração de amostras com |Z − Z_circ| > 1/12,
                R médio e Z_ct médio; Monte Carlo (200 execuções) das duas orientações sintéticas.
-Só a biblioteca padrão.  Uso (na raiz):  python3 codigo/saida_2d.py [rapido]  ->  resultados/saida_2d.json
+Só a biblioteca padrão.  Uso (na raiz):  python3 -m codigo.experimentos.saida_2d [rapido]  ->  resultados/saida_2d/
 """
 import json
 import random
@@ -25,12 +25,12 @@ import sys
 from math import sqrt
 from pathlib import Path
 
-from cpaet import estado as estado_pa
-from para_fuzzy import centro_discreto, distancia_ciclica, para_fuzzy
-import estudo_caso as EC
-import caso_real as CR
+from codigo.modelo.cpaet import estado as estado_pa
+from codigo.modelo.para_fuzzy import centro_discreto, distancia_ciclica, para_fuzzy
+import codigo.experimentos.estudo_caso as EC
+import codigo.experimentos.caso_real as CR
 
-RAIZ = Path(__file__).resolve().parent.parent
+RAIZ = Path(__file__).resolve().parents[2]
 ALTURAS = (0.5, 0.7, 0.9)
 MEIO_ESTADO = 1.0 / 12.0
 

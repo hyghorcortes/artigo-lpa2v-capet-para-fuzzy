@@ -20,17 +20,17 @@ Por lote: erro absoluto médio (EAM) em relação a grau_v de grau_A, grau_B, da
 de abstenção; contradição média D_ct e |D_ct|; trocas de estado por 100 amostras (PA, PA com histerese, estado
 dominante); passo médio de Z, Z_PA e D_cr; Z_ct médio e R. Caso principal: réplicas s1 e s2 (grupo 1); sensibilidade:
 os outros cinco pares do grupo 1 e um par de cada outro grupo, e a rampa da verdade deslocada.
-Uso (na raiz): python3 codigo/caso_gas.py  ->  resultados/caso_gas.json e resultados/serie_gas.json
+Uso (na raiz): python3 -m codigo.experimentos.caso_gas  ->  resultados/caso_gas/
 """
 import csv
 import json
 from math import log10
 from pathlib import Path
 
-from estudo_caso import HISTERESES, metricas, processa
-from saida_2d import completa, metricas_2d
+from codigo.experimentos.estudo_caso import HISTERESES, metricas, processa
+from codigo.experimentos.saida_2d import completa, metricas_2d
 
-RAIZ = Path(__file__).resolve().parent.parent
+RAIZ = Path(__file__).resolve().parents[2]
 GAS = 1                       # etanol
 PPM_MIN, PPM_MAX = 10.0, 250.0
 PAR = ("s1", "s2")            # réplicas A e B (grupo {s1, s2, s9, s10})

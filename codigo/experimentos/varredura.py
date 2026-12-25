@@ -14,16 +14,16 @@ Para cada altura de corte m_e_adj em {0,5; 0,7; 0,9} (V_c = m_e_adj, V_ct = 1 - 
          trocas do estado discreto no mesmo percurso;
      P4  concordância: fração dos pontos da malha (fora da abstenção) em que o estado discreto do
          para-analisador está entre os dominantes do Para-Fuzzy.
-Só a biblioteca padrão.  Uso (na raiz):  python3 codigo/varredura.py  ->  resultados/varredura.json
+Só a biblioteca padrão.  Uso (na raiz):  python3 -m codigo.experimentos.varredura  ->  resultados/varredura/
 """
 import json
 from pathlib import Path
 
-from cpaet import estado as estado_pa
-import para_fuzzy as PF
-from para_fuzzy import centro_discreto, para_fuzzy
+from codigo.modelo.cpaet import estado as estado_pa
+import codigo.modelo.para_fuzzy as PF
+from codigo.modelo.para_fuzzy import centro_discreto, para_fuzzy
 
-RAIZ = Path(__file__).resolve().parent.parent
+RAIZ = Path(__file__).resolve().parents[2]
 ALTURAS = (0.5, 0.7, 0.9)
 PASSO = 0.1
 

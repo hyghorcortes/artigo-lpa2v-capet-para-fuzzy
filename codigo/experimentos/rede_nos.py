@@ -16,17 +16,17 @@ exige os dois pares com X em abstenção e o terceiro fora dela, por PERSISTENCI
 Período 18–25/03/2004, medianas de 5 min, só os bins em que os três motes reportaram. Mote 21 (A) deriva em 20/03
 e satura em 122 °C em 21/03; o 23 (C) faz o mesmo em 22/03; o 22 (B) em 23–24/03. Quando os três saturam, a rede
 vê acordo total em "alta" (falso acordo triplo), limite de qualquer redundância com sensores iguais.
-Uso (na raiz): python3 codigo/rede_nos.py  ->  resultados/rede_nos.json e resultados/serie_rede.json
+Uso (na raiz): python3 -m codigo.experimentos.rede_nos  ->  resultados/rede_nos/
 """
 import csv
 import json
 from pathlib import Path
 
-from caso_real import LIMIAR_DERIVA, PERSISTENCIA, SATURACAO, grau, inicio_persistente
-from cpaet_pf import NoCPAetPF
-from estudo_caso import N_A, S
+from codigo.experimentos.caso_real import LIMIAR_DERIVA, PERSISTENCIA, SATURACAO, grau, inicio_persistente
+from codigo.modelo.cpaet_pf import NoCPAetPF
+from codigo.experimentos.estudo_caso import N_A, S
 
-RAIZ = Path(__file__).resolve().parent.parent
+RAIZ = Path(__file__).resolve().parents[2]
 MOTES = {"A": 21, "B": 22, "C": 23}
 PARES = (("A", "B"), ("A", "C"), ("B", "C"))
 COMPOSICOES = ("inconsistente", "indeterminada")
