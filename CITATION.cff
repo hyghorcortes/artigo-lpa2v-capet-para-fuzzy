@@ -1,16 +1,66 @@
 cff-version: 1.2.0
-message: "If you use this code or data, please cite the article below and this repository."
-title: "CAPet Para-Fuzzy (CAPet-PF): code and data"
+message: "Se usar este código ou estes dados, cite o artigo abaixo (preferred-citation) e este repositório."
 type: software
+title: "CAPet Para-Fuzzy (CAPet-PF): código e dados do artigo"
+abstract: >-
+  Código em Python 3 (biblioteca padrão) e dados que reproduzem os números e as tabelas do artigo:
+  nó CAPet, bloco Para-Fuzzy com valores de controle adaptativos e nó CAPet-PF (codigo/modelo); varredura do
+  reticulado, estudo de caso sintético com Monte Carlo, casos reais com os motes do Intel Lab e com os sensores
+  de gás da UCI, rede de três nós e saída bidimensional (codigo/experimentos); séries derivadas (dados) e
+  resultados em JSON por experimento (resultados).
 authors:
   - family-names: "Côrtes"
     given-names: "Hyghor Miranda"
+    affiliation: "Grupo de Lógica Paraconsistente Aplicada (GLPA), Universidade Santa Cecília (UNISANTA), Santos, Brasil"
   - family-names: "Da Silva Filho"
     given-names: "João Inácio"
+    affiliation: "Grupo de Lógica Paraconsistente Aplicada (GLPA), Universidade Santa Cecília (UNISANTA), Santos, Brasil"
 repository-code: "https://github.com/hyghorcortes/artigo-lpa2v-capet-para-fuzzy"
 license: MIT
 version: "1.0.0"
 date-released: "2026-12-25"
+keywords:
+  - lógica paraconsistente anotada
+  - LPA2v
+  - CAPet
+  - Para-Fuzzy
+  - lógica fuzzy
+  - sensores redundantes
+  - detecção de falhas
+references:
+  - type: article
+    title: "Cubic paraconsistent analysers with evidence filter and temporal analysis"
+    authors:
+      - family-names: "Côrtes"
+        given-names: "Hyghor Miranda"
+      - family-names: "Santos"
+        given-names: "Paulo Eduardo"
+      - family-names: "Da Silva Filho"
+        given-names: "João Inácio"
+    journal: "Expert Systems with Applications"
+    volume: 230
+    start: 120536
+    year: 2023
+    doi: "10.1016/j.eswa.2023.120536"
+    notes: "nó CAPet reproduzido em codigo/modelo/cpaet.py"
+  - type: dataset
+    title: "Intel Lab Data"
+    authors:
+      - family-names: "Madden"
+        given-names: "Samuel"
+    year: 2004
+    url: "http://db.csail.mit.edu/labdata/labdata.html"
+    notes: "origem de dados/intel_lab/"
+  - type: dataset
+    title: "Gas Sensor Array Drift Dataset at Different Concentrations"
+    authors:
+      - family-names: "Vergara"
+        given-names: "Alexander"
+      - family-names: "Rodriguez-Lujan"
+        given-names: "Irene"
+    year: 2013
+    url: "https://archive.ics.uci.edu/dataset/270"
+    notes: "origem de dados/gas_drift/"
 preferred-citation:
   type: article
   title: "CAPet Para-Fuzzy: Saída Contínua e Sensível à Contradição para Sensores Redundantes"
@@ -19,5 +69,7 @@ preferred-citation:
       given-names: "Hyghor Miranda"
     - family-names: "Da Silva Filho"
       given-names: "João Inácio"
-  journal: "Unisanta Science and Technology (submitted)"
+  journal: "Unisanta Science and Technology"
+  issn: "2317-1316"
   year: 2026
+  status: submitted
